@@ -1,0 +1,48 @@
+{
+  "welcome": {
+    "title": "A quiet moment\nwith God.",
+    "body": "Morning to night, find the words to pray.",
+    "action": "Get started"
+  },
+  "questionnaire": {
+    "multipleHint": "Choose any that apply.",
+    "storageHint": "Saved on this device only",
+    "profileTitle": "A little about you",
+    "profileHint": "These details will help us personalize the words and examples in your prayers for your stage of life and faith. They stay on this device."
+  },
+  "blessing": "God is with you.",
+  "companion": {
+    "title": "May you feel God near\nas you pray.",
+    "sections": [
+      {
+        "title": "Today",
+        "body": "From waking up to falling asleep, pause for a prayer that fits this moment."
+      },
+      {
+        "title": "Explore",
+        "body": "Find words for a worry, a joy, or someone you love when you’re unsure what to say."
+      },
+      {
+        "title": "Journey",
+        "body": "Look back on your prayers and reflections. Remember what you’ve brought to God."
+      }
+    ],
+    "action": "Begin praying"
+  },
+  "settings": {
+    "about": "Selah is a quiet space for daily Christian prayer.",
+    "privacy": "Your profile, answers and reflections stay on this device. Voice services may process speech online. You can delete individual reflections in Journey."
+  },
+  "plus": {
+    "benefits": [
+      { "title": "Five daily prayers", "free": true },
+      { "title": "Everyday · 8 prayers", "free": true },
+      { "title": "Journal & calendar", "free": true },
+      { "title": "Listen & repeat", "free": false },
+      { "title": "40 more guided prayers", "free": false },
+      { "title": "1 reflection prayer per day", "free": false }
+    ],
+    "termsTitle": "How the subscription works",
+    "cancellation": "Turn off auto-renewal anytime in iPhone Settings → your name → Subscriptions → Selah. Cancel at least 24 hours before renewal to avoid the next charge. Access continues until the paid period ends."
+  }
+}

@@ -1,0 +1,696 @@
+{
+  "today": [
+    {
+      "id": "morning",
+      "title": "Morning",
+      "subtitle": "Begin this day with God",
+      "lines": [
+        "Heavenly Father,",
+        "Help me meet this morning with an open heart.",
+        "Before I reach for the work of this day, let me remember that I am loved.",
+        "Give me patience when my plans change.",
+        "Help me see the person who needs a little more of my time.",
+        "May my first words to them be gentle.",
+        "In Jesus’ name, Amen."
+      ]
+    },
+    {
+      "id": "midday",
+      "title": "Midday",
+      "subtitle": "Pause in His presence",
+      "lines": [
+        "Heavenly Father,",
+        "In the middle of this busy day, help me slow down and notice who needs my care.",
+        "Thank You for the strength that brought me this far.",
+        "Where I have been impatient, help me begin again.",
+        "Give me a kind word for the next person I meet.",
+        "In Jesus’ name, Amen."
+      ]
+    },
+    {
+      "id": "afternoon",
+      "title": "Afternoon",
+      "subtitle": "Find strength for the afternoon",
+      "lines": [
+        "Heavenly Father,",
+        "Give me fresh strength and a gentle spirit for the hours ahead.",
+        "When my attention scatters, bring me back to one task at a time.",
+        "Let me work with care and know when to pause.",
+        "Thank You for being near even in these ordinary hours.",
+        "In Jesus’ name, Amen."
+      ]
+    },
+    {
+      "id": "evening",
+      "title": "Evening",
+      "subtitle": "Give thanks for this day",
+      "lines": [
+        "Heavenly Father,",
+        "Thank You for being with me today.",
+        "Help me see where I received grace.",
+        "Let me remember one moment of kindness.",
+        "Give me courage to repair what I can and peace about the rest.",
+        "Bless the people whose paths crossed mine today.",
+        "In Jesus’ name, Amen."
+      ]
+    },
+    {
+      "id": "bedtime",
+      "title": "Bedtime",
+      "subtitle": "Rest in His presence",
+      "lines": [
+        "Heavenly Father,",
+        "I leave the unfinished parts of my day with You.",
+        "You were with me in the moments I noticed and the ones I rushed through.",
+        "Thank You for the small kindnesses that carried me.",
+        "Forgive me for the words I wish I could take back.",
+        "Help me make them right tomorrow.",
+        "Tonight I leave what I cannot finish in Your hands.",
+        "Let my body rest and my thoughts grow quiet.",
+        "In Jesus’ name, Amen."
+      ]
+    }
+  ],
+  "reflection": {
+    "title": "What happened today?",
+    "subtitle": "Turn your day into a prayer"
+  },
+  "categories": [
+    {
+      "id": "everyday",
+      "title": "Everyday",
+      "free": true,
+      "topics": [
+        {
+          "id": "before-meals",
+          "title": "Before meals",
+          "lines": [
+            "Heavenly Father,",
+            "Thank You for this food and for the hands that prepared it.",
+            "Remember those who are hungry today.",
+            "As we gather here, help us put our worries down.",
+            "Let the conversation around this table be kind.",
+            "Show us how to share what we have with someone in need.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "morning",
+          "title": "Morning",
+          "lines": [
+            "Heavenly Father,",
+            "Help me meet this morning with an open heart.",
+            "Before I reach for the work of this day, let me remember that I am loved.",
+            "Give me patience when my plans change.",
+            "Help me see the person who needs a little more of my time.",
+            "May my first words to them be gentle.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "bedtime",
+          "title": "Bedtime",
+          "lines": [
+            "Heavenly Father,",
+            "I leave the unfinished parts of my day with You.",
+            "You were with me in the moments I noticed and the ones I rushed through.",
+            "Thank You for the small kindnesses that carried me.",
+            "Forgive me for the words I wish I could take back.",
+            "Help me make them right tomorrow.",
+            "Tonight I leave what I cannot finish in Your hands.",
+            "Let my body rest and my thoughts grow quiet.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "work",
+          "title": "Work",
+          "lines": [
+            "Heavenly Father,",
+            "Give me patience with the people I work beside.",
+            "When I feel hurried, show me the next thing that matters.",
+            "May I treat each person with care, even when no one is watching.",
+            "Let my work serve someone beyond myself.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "study",
+          "title": "Study",
+          "lines": [
+            "Heavenly Father,",
+            "Help me learn with curiosity and patience.",
+            "When I feel stuck, give me the courage to ask for help.",
+            "Help me remember what I learn and use it generously.",
+            "Let me rest when I have done enough.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "travel",
+          "title": "Travel",
+          "lines": [
+            "Heavenly Father,",
+            "Watch over everyone sharing the road with me.",
+            "Keep me attentive to the people around me.",
+            "Let me meet delays with patience.",
+            "Bring me safely to those who are waiting for me.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "family-time",
+          "title": "Family time",
+          "lines": [
+            "Heavenly Father,",
+            "Teach me to listen to the people closest to me.",
+            "Show me what each person needs, even when they struggle to say it.",
+            "Help me ask forgiveness when I am wrong.",
+            "Give us a little laughter together today.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "rest",
+          "title": "Rest",
+          "lines": [
+            "Heavenly Father,",
+            "Help me lay aside the need to be productive.",
+            "Quiet the voice that says I must earn this time.",
+            "Let my shoulders soften and my breathing slow.",
+            "Thank You for holding what I can set down.",
+            "In Jesus’ name, Amen."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "emotions",
+      "title": "Emotions",
+      "free": false,
+      "topics": [
+        {
+          "id": "anxiety",
+          "title": "Anxiety",
+          "lines": [
+            "Heavenly Father,",
+            "When my thoughts race ahead, bring me back to this breath and the next small step.",
+            "Give me room to be honest with You about what I feel.",
+            "Stay near as I sit with it.",
+            "Help me take one gentle step today.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "gratitude",
+          "title": "Gratitude",
+          "lines": [
+            "Heavenly Father,",
+            "Open my eyes to the kindness I might have missed today.",
+            "Give me room to be honest with You about what I feel.",
+            "Stay near as I sit with it.",
+            "Help me take one gentle step today.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "fear",
+          "title": "Fear",
+          "lines": [
+            "Heavenly Father,",
+            "Stay close when I am afraid.",
+            "Give me room to be honest with You about what I feel.",
+            "Stay near as I sit with it.",
+            "Help me take one gentle step today.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "sadness",
+          "title": "Sadness",
+          "lines": [
+            "Heavenly Father,",
+            "Sit with me in the sadness I cannot put into words.",
+            "Give me room to be honest with You about what I feel.",
+            "Stay near as I sit with it.",
+            "Help me take one gentle step today.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "joy",
+          "title": "Joy",
+          "lines": [
+            "Heavenly Father,",
+            "Let me share this joy freely.",
+            "Give me room to be honest with You about what I feel.",
+            "Stay near as I sit with it.",
+            "Help me take one gentle step today.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "loneliness",
+          "title": "Loneliness",
+          "lines": [
+            "Heavenly Father,",
+            "Help me reach out to someone today.",
+            "Give me room to be honest with You about what I feel.",
+            "Stay near as I sit with it.",
+            "Help me take one gentle step today.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "anger",
+          "title": "Anger",
+          "lines": [
+            "Heavenly Father,",
+            "Give me a pause before I speak in anger.",
+            "Give me room to be honest with You about what I feel.",
+            "Stay near as I sit with it.",
+            "Help me take one gentle step today.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "hope",
+          "title": "Hope",
+          "lines": [
+            "Heavenly Father,",
+            "Help me notice a small sign of hope today.",
+            "Give me room to be honest with You about what I feel.",
+            "Stay near as I sit with it.",
+            "Help me take one gentle step today.",
+            "In Jesus’ name, Amen."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "life-moments",
+      "title": "Life Moments",
+      "free": false,
+      "topics": [
+        {
+          "id": "interview",
+          "title": "Interview",
+          "lines": [
+            "Heavenly Father,",
+            "Calm my nerves.",
+            "Help me speak honestly about my work and listen carefully.",
+            "Show me what I can do today and what I can leave with You.",
+            "Give me the courage to ask for help and the patience to wait.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "healing",
+          "title": "Healing",
+          "lines": [
+            "Heavenly Father,",
+            "Give me strength through illness and wisdom to those caring for me.",
+            "Show me what I can do today and what I can leave with You.",
+            "Give me the courage to ask for help and the patience to wait.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "decisions",
+          "title": "Decisions",
+          "lines": [
+            "Heavenly Father,",
+            "Help me see my choices clearly and seek wise counsel.",
+            "Show me what I can do today and what I can leave with You.",
+            "Give me the courage to ask for help and the patience to wait.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "marriage",
+          "title": "Marriage",
+          "lines": [
+            "Heavenly Father,",
+            "Help us listen with tenderness, especially when we disagree.",
+            "Show me what I can do today and what I can leave with You.",
+            "Give me the courage to ask for help and the patience to wait.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "finances",
+          "title": "Finances",
+          "lines": [
+            "Heavenly Father,",
+            "Give me courage to face the numbers and ask for help.",
+            "Show me what I can do today and what I can leave with You.",
+            "Give me the courage to ask for help and the patience to wait.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "new-beginnings",
+          "title": "New beginnings",
+          "lines": [
+            "Heavenly Father,",
+            "Guide my first steps into this new season.",
+            "Show me what I can do today and what I can leave with You.",
+            "Give me the courage to ask for help and the patience to wait.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "grief",
+          "title": "Grief",
+          "lines": [
+            "Heavenly Father,",
+            "Hold me close as I miss the one I love.",
+            "Show me what I can do today and what I can leave with You.",
+            "Give me the courage to ask for help and the patience to wait.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "surgery",
+          "title": "Surgery",
+          "lines": [
+            "Heavenly Father,",
+            "Steady the hands of my surgical team and quiet my fears.",
+            "Show me what I can do today and what I can leave with You.",
+            "Give me the courage to ask for help and the patience to wait.",
+            "In Jesus’ name, Amen."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "for-others",
+      "title": "For Others",
+      "free": false,
+      "topics": [
+        {
+          "id": "parents",
+          "title": "Parents",
+          "lines": [
+            "Heavenly Father,",
+            "Care for my parents in the ways I cannot.",
+            "You know the needs that I cannot see.",
+            "Let my prayer become a simple act of care.",
+            "Show me where I can be of help.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "partner",
+          "title": "Partner",
+          "lines": [
+            "Heavenly Father,",
+            "Help me notice what my partner needs today.",
+            "You know the needs that I cannot see.",
+            "Let my prayer become a simple act of care.",
+            "Show me where I can be of help.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "children",
+          "title": "Children",
+          "lines": [
+            "Heavenly Father,",
+            "Watch over my children as they find their way.",
+            "You know the needs that I cannot see.",
+            "Let my prayer become a simple act of care.",
+            "Show me where I can be of help.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "a-friend",
+          "title": "A friend",
+          "lines": [
+            "Heavenly Father,",
+            "Show me how to be present for my friend.",
+            "You know the needs that I cannot see.",
+            "Let my prayer become a simple act of care.",
+            "Show me where I can be of help.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "my-church",
+          "title": "My church",
+          "lines": [
+            "Heavenly Father,",
+            "Help our church welcome those who feel unseen.",
+            "You know the needs that I cannot see.",
+            "Let my prayer become a simple act of care.",
+            "Show me where I can be of help.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "the-sick",
+          "title": "The sick",
+          "lines": [
+            "Heavenly Father,",
+            "Bring comfort to those in pain and rest to their caregivers.",
+            "You know the needs that I cannot see.",
+            "Let my prayer become a simple act of care.",
+            "Show me where I can be of help.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "my-family",
+          "title": "My family",
+          "lines": [
+            "Heavenly Father,",
+            "Give our family patience with one another.",
+            "You know the needs that I cannot see.",
+            "Let my prayer become a simple act of care.",
+            "Show me where I can be of help.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "the-world",
+          "title": "The world",
+          "lines": [
+            "Heavenly Father,",
+            "Protect those living through conflict and guide us toward peace.",
+            "You know the needs that I cannot see.",
+            "Let my prayer become a simple act of care.",
+            "Show me where I can be of help.",
+            "In Jesus’ name, Amen."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "special-days",
+      "title": "Special Days",
+      "free": false,
+      "topics": [
+        {
+          "id": "new-year",
+          "title": "New Year",
+          "lines": [
+            "Heavenly Father,",
+            "Help me carry gratitude into this new year.",
+            "Help me welcome the memories this day brings.",
+            "Make room for joy and for anyone who feels alone.",
+            "Let Your love shape how I spend this day.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "birthday",
+          "title": "Birthday",
+          "lines": [
+            "Heavenly Father,",
+            "Thank You for another year of life.",
+            "Help me welcome the memories this day brings.",
+            "Make room for joy and for anyone who feels alone.",
+            "Let Your love shape how I spend this day.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "christmas",
+          "title": "Christmas",
+          "lines": [
+            "Heavenly Father,",
+            "Thank You for the gift of Jesus and the welcome of His birth.",
+            "Help me welcome the memories this day brings.",
+            "Make room for joy and for anyone who feels alone.",
+            "Let Your love shape how I spend this day.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "easter",
+          "title": "Easter",
+          "lines": [
+            "Heavenly Father,",
+            "Let the hope of the resurrection renew my heart.",
+            "Help me welcome the memories this day brings.",
+            "Make room for joy and for anyone who feels alone.",
+            "Let Your love shape how I spend this day.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "wedding",
+          "title": "Wedding",
+          "lines": [
+            "Heavenly Father,",
+            "Bless this couple with patient, enduring love.",
+            "Help me welcome the memories this day brings.",
+            "Make room for joy and for anyone who feels alone.",
+            "Let Your love shape how I spend this day.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "graduation",
+          "title": "Graduation",
+          "lines": [
+            "Heavenly Father,",
+            "Thank You for the people who helped me reach this day.",
+            "Help me welcome the memories this day brings.",
+            "Make room for joy and for anyone who feels alone.",
+            "Let Your love shape how I spend this day.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "thanksgiving",
+          "title": "Thanksgiving",
+          "lines": [
+            "Heavenly Father,",
+            "Help me make room at my table for others.",
+            "Help me welcome the memories this day brings.",
+            "Make room for joy and for anyone who feels alone.",
+            "Let Your love shape how I spend this day.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "anniversary",
+          "title": "Anniversary",
+          "lines": [
+            "Heavenly Father,",
+            "Thank You for the memories we share and the days ahead.",
+            "Help me welcome the memories this day brings.",
+            "Make room for joy and for anyone who feels alone.",
+            "Let Your love shape how I spend this day.",
+            "In Jesus’ name, Amen."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "be-still",
+      "title": "Be Still",
+      "free": false,
+      "topics": [
+        {
+          "id": "praise",
+          "title": "Praise",
+          "lines": [
+            "Heavenly Father,",
+            "I praise You for Your faithfulness in ordinary moments.",
+            "Let the noise around me settle.",
+            "I leave a little space here to listen.",
+            "Thank You for being near.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "forgiveness",
+          "title": "Forgiveness",
+          "lines": [
+            "Heavenly Father,",
+            "Help me take a step toward forgiveness without hiding the hurt.",
+            "Let the noise around me settle.",
+            "I leave a little space here to listen.",
+            "Thank You for being near.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "trust",
+          "title": "Trust",
+          "lines": [
+            "Heavenly Father,",
+            "Help me trust You with what I cannot see.",
+            "Let the noise around me settle.",
+            "I leave a little space here to listen.",
+            "Thank You for being near.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "guidance",
+          "title": "Guidance",
+          "lines": [
+            "Heavenly Father,",
+            "Give me wisdom for the next step.",
+            "Let the noise around me settle.",
+            "I leave a little space here to listen.",
+            "Thank You for being near.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "silence",
+          "title": "Silence",
+          "lines": [
+            "Heavenly Father,",
+            "I am here with You.",
+            "Let the noise around me settle.",
+            "I leave a little space here to listen.",
+            "Thank You for being near.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "surrender",
+          "title": "Surrender",
+          "lines": [
+            "Heavenly Father,",
+            "Help me release what I cannot control.",
+            "Let the noise around me settle.",
+            "I leave a little space here to listen.",
+            "Thank You for being near.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "confession",
+          "title": "Confession",
+          "lines": [
+            "Heavenly Father,",
+            "Help me name where I went wrong and make amends.",
+            "Let the noise around me settle.",
+            "I leave a little space here to listen.",
+            "Thank You for being near.",
+            "In Jesus’ name, Amen."
+          ]
+        },
+        {
+          "id": "renewal",
+          "title": "Renewal",
+          "lines": [
+            "Heavenly Father,",
+            "Renew my spirit where I feel worn thin.",
+            "Let the noise around me settle.",
+            "I leave a little space here to listen.",
+            "Thank You for being near.",
+            "In Jesus’ name, Amen."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -17,23 +17,11 @@ final class SelahUITests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
-        // The log keeps the layout too, for when the picture can't be opened.
-        let window = app.windows.firstMatch.frame
-        let items = app.buttons.allElementsBoundByIndex + app.staticTexts.allElementsBoundByIndex
-        let layout = items.filter { $0.frame.intersects(window) }.map { item in
-            let f = item.frame
-            return "\(item.label.prefix(30)) [\(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))]"
-        }
-        print("LAYOUT \(name) | " + layout.joined(separator: " | "))
     }
 
     private func tap(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = app.buttons[label].firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 8), "No button “\(label)”", file: file, line: line)
-        if !button.isHittable {
-            shot("blocked-\(label)")
-            print("BLOCKED \(label)\n\(app.debugDescription)")
-        }
         button.tap()
     }
 

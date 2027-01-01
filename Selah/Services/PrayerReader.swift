@@ -1,6 +1,25 @@
 import AVFoundation
 import Observation
 
+/// Turning audio on and off can block for a while, so it happens away from the main thread, in order.
+private actor SpeechAudio {
+    static let shared = SpeechAudio()
+
+    func activate() -> Bool {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+            try AVAudioSession.sharedInstance().setActive(true)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    func deactivate() {
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+}
+
 /// Reads a prayer aloud one sentence at a time.
 @MainActor @Observable
 final class PrayerReader: NSObject {
@@ -66,7 +85,7 @@ final class PrayerReader: NSObject {
         utterance = nil
         synthesizer.stopSpeaking(at: .immediate)
         if isReading {
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            Task { await SpeechAudio.shared.deactivate() }
         }
         isReading = false
         current = nil
@@ -74,15 +93,12 @@ final class PrayerReader: NSObject {
     }
 
     private func start() {
-        do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-            try AVAudioSession.sharedInstance().setActive(true)
-        } catch {
-            status = "Voice unavailable. Try another voice."
-            return
-        }
         isReading = true
-        speakNext()
+        pause = Task {
+            let isReady = await SpeechAudio.shared.activate()
+            guard !Task.isCancelled else { return }
+            if isReady { speakNext() } else { stop(message: "Voice unavailable. Try another voice.") }
+        }
     }
 
     private func speakNext() {

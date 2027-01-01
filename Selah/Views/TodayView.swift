@@ -48,6 +48,9 @@ struct TodayView: View {
                     }
                 date.padding(.top, height * 0.06)
             }
+            // Stops further down must not catch taps meant for the tab bar.
+            .contentShape(Rectangle())
+            .clipped()
         }
         .background { background.ignoresSafeArea() }
     }

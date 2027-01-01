@@ -30,6 +30,10 @@ final class SelahUITests: XCTestCase {
     private func tap(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = app.buttons[label].firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 8), "No button “\(label)”", file: file, line: line)
+        if !button.isHittable {
+            shot("blocked-\(label)")
+            print("BLOCKED \(label)\n\(app.debugDescription)")
+        }
         button.tap()
     }
 
@@ -72,6 +76,10 @@ final class SelahUITests: XCTestCase {
 
         // Today, and the first Amen
         XCTAssertTrue(app.buttons["Today"].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1)
+        tap("Explore")
+        see("Prayers for every season")
+        tap("Today")
         Thread.sleep(forTimeInterval: 1)
         shot("06-today")
         // It opens on the prayer for the current time. The simulator shares this Mac's clock.

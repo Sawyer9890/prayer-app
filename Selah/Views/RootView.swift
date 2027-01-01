@@ -15,7 +15,7 @@ struct RootView: View {
                 .allowsHitTesting(!model.isBlessing)
                 .accessibilityHidden(model.isBlessing)
             if let tab = model.route.tab, !isKeyboardShown {
-                TabBar(selected: tab)
+                TabBar(selected: tab).zIndex(1)
             }
         }
         .foregroundStyle(Color.ink)
@@ -32,7 +32,11 @@ struct RootView: View {
             }
             .ignoresSafeArea(.keyboard)
         }
-        .overlay { if model.isBlessing { BlessingView().environment(\.metrics, metrics) } }
+        .overlay {
+            if model.isBlessing {
+                BlessingView().environment(\.metrics, metrics)
+            }
+        }
         .overlay {
             if let confirmation = model.confirmation {
                 ConfirmationView(confirmation: confirmation).environment(\.metrics, metrics)

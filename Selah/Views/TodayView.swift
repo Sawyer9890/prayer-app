@@ -140,7 +140,7 @@ struct TodayView: View {
     }
 
     private func tap(_ index: Int) {
-        guard abs(progress - CGFloat(index)) < 0.06 else { return scroll(to: index) }
+        guard selection == index else { return scroll(to: index) }
         if !reduceMotion {
             withAnimation(.easeOut(duration: 0.18)) { pressed = index }
         }

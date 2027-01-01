@@ -17,6 +17,14 @@ final class SelahUITests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+        // The log keeps the layout too, for when the picture can't be opened.
+        let window = app.windows.firstMatch.frame
+        let items = app.buttons.allElementsBoundByIndex + app.staticTexts.allElementsBoundByIndex
+        let layout = items.filter { $0.frame.intersects(window) }.map { item in
+            let f = item.frame
+            return "\(item.label.prefix(30)) [\(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))]"
+        }
+        print("LAYOUT \(name) | " + layout.joined(separator: " | "))
     }
 
     private func tap(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -100,10 +108,13 @@ final class SelahUITests: XCTestCase {
 
         // The daily reflection
         tap("Today")
-        for _ in 0..<6 where !(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'What happened'"))
-            .firstMatch.isHittable) { app.swipeUp() }
-        app.swipeUp()
-        Thread.sleep(forTimeInterval: 1.5)
+        let reflection = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'What happened'")).firstMatch
+        let middle = app.windows.firstMatch.frame.midY
+        for _ in 0..<6 where abs(reflection.frame.midY - middle) > 60 {
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        XCTAssertEqual(reflection.frame.midY, middle, accuracy: 60)
         shot("13-today-reflection")
         tapCenter()
         let editor = app.textViews.firstMatch

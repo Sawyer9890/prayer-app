@@ -1,0 +1,80 @@
+{
+  "steps": [
+    {
+      "id": "source",
+      "title": "How did you find Selah?",
+      "multiple": false,
+      "options": ["A friend or family", "Church", "App Store", "Social media", "Other"]
+    },
+    {
+      "id": "frequency",
+      "title": "How often do you pray?",
+      "multiple": false,
+      "options": [
+        "Several times a day",
+        "Once a day",
+        "A few times a week",
+        "Occasionally",
+        "Just getting started"
+      ]
+    },
+    {
+      "id": "places",
+      "title": "Where do you usually pray?",
+      "multiple": true,
+      "options": ["At home", "At church", "On the go", "At work or school", "Outdoors", "Anywhere"]
+    },
+    {
+      "id": "needs",
+      "title": "What makes prayer difficult?",
+      "multiple": true,
+      "options": [
+        "Finding the words",
+        "Repeating myself",
+        "Staying focused",
+        "Feeling rushed",
+        "Making time",
+        "Praying with others",
+        "Nothing in particular"
+      ]
+    }
+  ],
+  "profile": [
+    {
+      "id": "gender",
+      "title": "Gender",
+      "options": ["Woman", "Man", "Nonbinary", "Prefer not to say"]
+    },
+    {
+      "id": "age",
+      "title": "Age range",
+      "options": [
+        "Under 18",
+        "18–24",
+        "25–34",
+        "35–44",
+        "45–54",
+        "55–64",
+        "65+",
+        "Prefer not to say"
+      ]
+    },
+    {
+      "id": "faith",
+      "title": "Time in the faith",
+      "options": [
+        "Exploring",
+        "Less than a year",
+        "1–3 years",
+        "4–10 years",
+        "Over 10 years",
+        "Prefer not to say"
+      ]
+    },
+    {
+      "id": "country",
+      "title": "Country",
+      "options": null
+    }
+  ]
+}

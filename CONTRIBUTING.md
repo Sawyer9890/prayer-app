@@ -9,7 +9,7 @@
 | `feat/` | 新功能 | `feat/prayer-list` |
 | `fix/` | 修 bug | `fix/reminder-timezone` |
 | `docs/` | 文档 | `docs/mvp-scope` |
-| `chore/` | 依赖、配置、重构 | `chore/upgrade-expo` |
+| `chore/` | 依赖、配置、重构 | `chore/update-ci` |
 
 分支尽量小，最好两三天内能合并。拖得越久，冲突越多。
 
@@ -24,7 +24,7 @@
    git switch -c feat/prayer-list
    ```
 
-3. 写代码，提交前运行 `npm run check`。
+3. 写代码，提交前在 Xcode 里按 `⌘U` 跑测试。没有 Mac 的话，开 PR 后看自动检查结果。
 4. 推送并开 PR：
 
    ```bash
@@ -47,8 +47,6 @@ git merge origin/main
 ## 必须遵守
 
 - 不直接推 `main`。
-- 不提交密钥。密钥放在 `.env`，这个文件已被 Git 忽略。
-- `EXPO_PUBLIC_` 开头的变量会打包进 App，任何人都能看到，不能放密钥。
+- 不提交密钥，也不把密钥写进 App。App 里的内容任何人都能取出来，密钥只能放在后端。
 - 不提交真实用户的祷告内容，包括测试数据和截图。
-- 改依赖时，`package.json` 和 `package-lock.json` 一起提交。
 - App 界面文字用英文。

@@ -1,59 +1,37 @@
-# Prayer App
+# Selah
 
-面向海外基督徒的祷告 App，支持 iOS 和 Android。
+面向美国基督徒的祷告 App，iOS 原生，用 SwiftUI 编写。界面和文案以 Selah demo 为准。
 
-> `Prayer App` 是暂定名。项目刚起步，目前只有一个能运行的空白首页，功能还没有开始做。
+## 运行
 
-## 技术栈
+需要 Mac 和 Xcode 26 或以上，App 支持 iOS 17 及以上的 iPhone。
 
-| 部分 | 选择 | 状态 |
-| --- | --- | --- |
-| 客户端 | Expo SDK 58（React Native）+ TypeScript | 已搭好，待两人确认 |
-| 路由 | Expo Router | 已搭好 |
-| 代码检查 | TypeScript、ESLint、Prettier、GitHub Actions | 已搭好 |
-| 后端 | 未定 | 见 [产品与待定事项](docs/product.md) |
+1. 克隆仓库，用 Xcode 打开 `Selah.xcodeproj`。没有第三方依赖，不用另外安装。
+2. 顶部选一个 iPhone 模拟器，按 `⌘R` 运行，按 `⌘U` 跑测试。
+3. 装到真机：在 Selah target 的 Signing & Capabilities 里选自己的 Team。
 
-选 Expo 是因为一套代码可以同时出 iOS 和 Android，而且用 Windows 也能开发。
-
-## 本地运行
-
-需要 Node.js 22.13 或以上的 22.x 版本。
-
-```bash
-git clone <仓库地址>
-cd prayer-app
-npm install
-npm start
-```
-
-启动后：
-
-- **手机**：装 Expo Go，扫终端里的二维码。提示 SDK 版本不兼容时，先更新 Expo Go。
-- **Android 模拟器**：在终端按 `a`。
-- **iOS 模拟器**：在终端按 `i`，只能在 Mac 上用。
-- **浏览器**：在终端按 `w`，适合快速看界面。
-
-## 常用命令
-
-| 命令 | 作用 |
-| --- | --- |
-| `npm start` | 启动开发服务 |
-| `npm run check` | 提交前跑一遍：类型、代码规范、格式 |
-| `npm run format` | 自动整理代码格式 |
-| `npx expo install <包名>` | 安装依赖，会自动选和当前 Expo 匹配的版本 |
+没有 Mac 也能看效果：每个 PR 会在 GitHub 的云端 Mac 上编译和测试，并把每个页面截图。打开 PR 的 Checks，进入 CI，在页面底部下载 `screenshots`。
 
 ## 目录结构
 
 ```text
-src/app/        页面，一个文件对应一个页面
-assets/         图标和图片（现在是 Expo 默认图标）
-docs/           产品文档
-.github/        PR 模板、Issue 模板、自动检查
-app.json        App 名称、图标等配置
-AGENTS.md       给 AI 编程工具看的 Expo 说明，由 Expo 官方模板生成
+Selah/Content/    祷告词、问卷和文案，都是 JSON，改文字只改这里
+Selah/Model/      数据规则：记录、问卷、日期、页面跳转
+Selah/Services/   朗读、语音输入、生成祷告词、订阅
+Selah/Design/     颜色、字体、图标
+Selah/Views/      页面
+SelahTests/       规则测试
+SelahUITests/     从头到尾点一遍 App，并截图
+docs/             产品文档
 ```
 
-组件、工具函数等放在 `src/` 下、`src/app/` 之外，例如 `src/components/`。用到时再建，引用写 `@/components/...`。
+新建的文件放进对应文件夹即可，Xcode 会自动加入项目。
+
+## 还没接的部分
+
+- **AI 生成**：每日反思现在用 demo 的固定模板。接入位置是 `Services/PrayerGenerator.swift`，密钥要放在自己的后端，不能放进 App。
+- **苹果订阅**：`Services/PlusStore.swift` 是占位。Debug 版点购买会直接解锁，重启 App 后恢复；Release 版不能解锁。
+- **App 图标和 Bundle ID**：图标还没有。Bundle ID 暂用 `com.sawyer9890.selah`，上架前确认。
 
 ## 协作方式
 

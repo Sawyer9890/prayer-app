@@ -5,15 +5,17 @@ struct TodayView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.metrics) private var metrics
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var selection: Int?
+    /// Which stop is centered, as a fraction while scrolling.
     @State private var progress: CGFloat
     @State private var pressed: Int?
     @State private var timeOfDay = TimeOfDay.current
 
     private let clock = Timer.publish(every: 15, on: .main, in: .common).autoconnect()
 
+    private let firstStop: Int
+
     init(stop: Int) {
-        _selection = State(initialValue: stop)
+        firstStop = stop
         _progress = State(initialValue: CGFloat(stop))
     }
 
@@ -28,7 +30,17 @@ struct TodayView: View {
             let height = proxy.size.height
             let step = height * 0.28
             ZStack(alignment: .top) {
-                dial(height: height, step: step)
+                ScrollViewReader { scroller in
+                    dial(height: height, step: step, scroller: scroller)
+                        .onAppear { scroller.scrollTo(firstStop, anchor: .center) }
+                        .onReceive(clock) { _ in
+                            // Follow the clock if the app stays open into the next part of the day.
+                            if TimeOfDay.current != timeOfDay {
+                                timeOfDay = TimeOfDay.current
+                                scroll(to: timeOfDay, with: scroller)
+                            }
+                        }
+                }
                     .mask {
                         LinearGradient([
                             (.clear, 0), (.clear, 0.13), (.black, 0.25), (.black, 0.83), (.clear, 1),
@@ -38,20 +50,13 @@ struct TodayView: View {
             }
         }
         .background { background.ignoresSafeArea() }
-        .onReceive(clock) { _ in
-            // Follow the clock if the app stays open into the next part of the day.
-            if TimeOfDay.current != timeOfDay {
-                timeOfDay = TimeOfDay.current
-                scroll(to: timeOfDay)
-            }
-        }
     }
 
-    private func dial(height: CGFloat, step: CGFloat) -> some View {
+    private func dial(height: CGFloat, step: CGFloat, scroller: ScrollViewProxy) -> some View {
         ScrollView {
             VStack(spacing: 0) {
                 ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
-                    Button { tap(index) } label: { moment(index, stop.title, stop.subtitle, height, step) }
+                    Button { tap(index, scroller) } label: { moment(index, stop.title, stop.subtitle, height, step) }
                         .frame(height: step)
                         .id(index)
                 }
@@ -73,7 +78,6 @@ struct TodayView: View {
         .coordinateSpace(.named("dial"))
         .contentMargins(.vertical, height * 0.36, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
-        .scrollPosition(id: $selection)
         .scrollIndicators(.hidden)
     }
 
@@ -135,12 +139,12 @@ struct TodayView: View {
         }
     }
 
-    private func scroll(to index: Int) {
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.45)) { selection = index }
+    private func scroll(to index: Int, with scroller: ScrollViewProxy) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.45)) { scroller.scrollTo(index, anchor: .center) }
     }
 
-    private func tap(_ index: Int) {
-        guard selection == index else { return scroll(to: index) }
+    private func tap(_ index: Int, _ scroller: ScrollViewProxy) {
+        guard abs(progress - CGFloat(index)) < 0.06 else { return scroll(to: index, with: scroller) }
         if !reduceMotion {
             withAnimation(.easeOut(duration: 0.18)) { pressed = index }
         }

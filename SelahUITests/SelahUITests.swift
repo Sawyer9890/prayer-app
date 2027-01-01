@@ -74,6 +74,17 @@ final class SelahUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Today"].waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1)
         shot("06-today")
+        // It opens on the prayer for the current time. The simulator shares this Mac's clock.
+        let hour = Calendar.current.component(.hour, from: .now)
+        let expected = switch hour {
+        case 5..<11: "Morning"
+        case 11..<14: "Midday"
+        case 14..<17: "Afternoon"
+        case 17..<21: "Evening"
+        default: "Bedtime"
+        }
+        let stop = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", expected)).firstMatch
+        XCTAssertEqual(stop.frame.midY, app.windows.firstMatch.frame.midY, accuracy: 60)
         tapCenter()
         XCTAssertTrue(app.buttons["Amen"].waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1)

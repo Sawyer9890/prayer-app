@@ -45,7 +45,10 @@ struct ReflectView: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Done") { isFocused = false }
+                Button { isFocused = false } label: {
+                    Image(systemName: "keyboard.chevron.compact.down")
+                }
+                .accessibilityLabel("Hide keyboard")
             }
         }
         .onAppear(perform: open)

@@ -34,7 +34,7 @@ struct RootView: View {
         }
         .overlay {
             if model.isBlessing {
-                BlessingView().environment(\.metrics, metrics)
+                BlessingView().environment(\.metrics, metrics).opacity(model.blessingOpacity)
             }
         }
         .overlay {
@@ -124,7 +124,7 @@ private struct BlessingView: View {
             .ignoresSafeArea()
         }
         .accessibilityElement(children: .combine)
-        .transition(.opacity.combined(with: .scale(scale: reduceMotion ? 1 : 1.06)))
+        .reveal(from: 0, scale: 1.06)
         .onAppear {
             withAnimation(reduceMotion ? nil : .timingCurve(0.23, 1, 0.32, 1, duration: 0.72)) { isFolded = true }
         }

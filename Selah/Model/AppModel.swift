@@ -85,6 +85,7 @@ final class AppModel {
     private(set) var opacity = 1.0
     private(set) var offset = 0.0
     private(set) var isBlessing = false
+    private(set) var blessingOpacity = 1.0
     var confirmation: Confirmation?
     var month = Month()
 
@@ -159,11 +160,19 @@ final class AppModel {
 
     private func bless(then next: Route) {
         guard !isBlessing else { return }
-        withAnimation(.easeOut(duration: reducesMotion ? 0 : 0.4)) { isBlessing = true }
+        blessingOpacity = 1
+        isBlessing = true
         Task {
             try? await Task.sleep(for: .seconds(reducesMotion ? 0.9 : 1.7))
             show(next)
-            withAnimation(.easeOut(duration: reducesMotion ? 0 : 0.36)) { isBlessing = false }
+            // Let the next screen settle first. Animating the removal in the same update as
+            // Today's initial scroll left the blessing on screen for good.
+            try? await Task.sleep(for: .milliseconds(50))
+            if !reducesMotion {
+                withAnimation(.easeOut(duration: 0.36)) { blessingOpacity = 0 }
+                try? await Task.sleep(for: .milliseconds(360))
+            }
+            isBlessing = false
         }
     }
 

@@ -10,7 +10,7 @@ struct PlusView: View {
     @State private var isBuying = false
     @State private var problem: String?
 
-    private let copy = Content.copy.plus
+    private let copy = AppContent.copy.plus
 
     var body: some View {
         ScrollView {

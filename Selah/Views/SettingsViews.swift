@@ -91,10 +91,10 @@ struct SettingsView: View {
                 }
             }
             SettingsGroup {
-                Disclosure(title: "About Selah") { paragraph(Content.copy.settings.about) }
+                Disclosure(title: "About Selah") { paragraph(AppContent.copy.settings.about) }
                 SettingsDivider()
                 Disclosure(title: "Privacy & data") {
-                    paragraph(Content.copy.settings.privacy)
+                    paragraph(AppContent.copy.settings.privacy)
                     Button("Clear profile & answers") { model.confirmClearProfile() }
                         .foregroundStyle(Color(0x973F30))
                         .padding(.bottom, 20)
@@ -132,7 +132,7 @@ struct PersonalInfoView: View {
     var body: some View {
         SettingsPage(title: "Personal info", back: .settings, backName: "Settings") {
             SettingsGroup {
-                ForEach(Array(Content.questionnaire.profile.enumerated()), id: \.element.id) { index, field in
+                ForEach(Array(AppContent.questionnaire.profile.enumerated()), id: \.element.id) { index, field in
                     if index > 0 { SettingsDivider() }
                     Button { model.show(.editDetail(index)) } label: {
                         SettingsRow(title: field.title) {

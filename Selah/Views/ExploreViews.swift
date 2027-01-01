@@ -18,7 +18,7 @@ struct ExploreView: View {
                         .frame(height: header)
                         .accessibilityAddTraits(.isHeader)
                     VStack(spacing: gap) {
-                        ForEach(Array(Content.library.categories.enumerated()), id: \.element.id) { index, category in
+                        ForEach(Array(AppContent.library.categories.enumerated()), id: \.element.id) { index, category in
                             Button { model.move(to: .category(index)) } label: {
                                 card(category.title, index: index, height: height)
                             }
@@ -73,7 +73,7 @@ struct CategoryView: View {
     @Environment(\.metrics) private var metrics
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var category: PrayerCategory { Content.library.categories[index] }
+    private var category: PrayerCategory { AppContent.library.categories[index] }
 
     var body: some View {
         VStack(spacing: 0) {

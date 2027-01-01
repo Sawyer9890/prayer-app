@@ -6,18 +6,18 @@ final class SelahTests: XCTestCase {
     private var folder: URL!
     private let today = Day(year: 2027, month: 1, day: 1)
 
-    override func setUp() {
+    override func setUp() async throws {
         folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         try? FileManager.default.removeItem(at: folder)
     }
 
     private func journal() -> Journal { Journal(store: FileStore(name: "journal", folder: folder)) }
 
     func testAllPrayersAreComplete() {
-        let library = Content.library
+        let library = AppContent.library
         XCTAssertEqual(library.today.count, 5)
         XCTAssertEqual(library.categories.map(\.topics.count), Array(repeating: 8, count: 6))
         XCTAssertEqual(library.categories.map(\.free), [true, false, false, false, false, false])
@@ -108,8 +108,8 @@ final class SelahTests: XCTestCase {
         let store = FileStore<Profile.Stored>(name: "profile", folder: folder)
         let profile = Profile(store: store)
         XCTAssertFalse(profile.isComplete)
-        for step in Content.questionnaire.steps { profile.toggle(step.options[0], for: step) }
-        for field in Content.questionnaire.profile { profile.setDetail("Prefer not to say", for: field.id) }
+        for step in AppContent.questionnaire.steps { profile.toggle(step.options[0], for: step) }
+        for field in AppContent.questionnaire.profile { profile.setDetail("Prefer not to say", for: field.id) }
         XCTAssertTrue(Profile(store: store).isComplete)
     }
 

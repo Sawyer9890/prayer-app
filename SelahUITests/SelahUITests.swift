@@ -1,10 +1,12 @@
 import XCTest
 
 /// Walks through the app like a new user and keeps a screenshot of every screen.
+@MainActor
 final class SelahUITests: XCTestCase {
-    private let app = XCUIApplication()
+    private var app: XCUIApplication!
 
-    override func setUp() {
+    override func setUp() async throws {
+        app = XCUIApplication()
         continueAfterFailure = false
         app.launchArguments = ["-resetData"]
         app.launch()

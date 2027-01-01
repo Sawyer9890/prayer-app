@@ -39,7 +39,7 @@ indirect enum Route: Equatable {
     case plus(topic: String, close: Route, resume: Route)
 
     /// The last stop on Today, after the five prayers.
-    static var reflectionStop: Route { .today(stop: Content.library.today.count) }
+    static var reflectionStop: Route { .today(stop: AppContent.library.today.count) }
 
     enum Tab: CaseIterable {
         case today, explore, journey
@@ -90,8 +90,9 @@ final class AppModel {
 
     private var isMoving = false
 
-    init(journal: Journal = Journal(), profile: Profile = Profile()) {
-        self.journal = journal
+    init() {
+        let profile = Profile()
+        journal = Journal()
         self.profile = profile
         route = profile.isComplete ? .today(stop: TimeOfDay.current) : .onboarding(step: 0)
     }
@@ -127,7 +128,7 @@ final class AppModel {
     func openPrayer(_ prayer: Prayer, in category: Int) {
         let back = Route.category(category)
         let next = Route.prayer(PrayerRequest(prayer), back: back)
-        let isFree = Content.library.categories[category].free
+        let isFree = AppContent.library.categories[category].free
         move(to: isFree || plus.isActive ? next : .plus(topic: prayer.title, close: back, resume: next))
     }
 

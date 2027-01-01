@@ -62,7 +62,7 @@ struct RootView: View {
         case .journey(let day, let bloom): JourneyView(day: day, bloom: bloom)
         case .settings: SettingsView()
         case .personal: PersonalInfoView()
-        case .editDetail(let index): EditDetailView(field: Content.questionnaire.profile[index])
+        case .editDetail(let index): EditDetailView(field: AppContent.questionnaire.profile[index])
         case .plus(let topic, let close, let resume): PlusView(topic: topic, close: close, resume: resume)
         }
     }
@@ -106,7 +106,7 @@ private struct BlessingView: View {
                 hand
                 hand.scaleEffect(x: -1)
             }
-            Text(Content.copy.blessing)
+            Text(AppContent.copy.blessing)
                 .font(.baskerville(32, italic: true))
                 .reveal(delay: 0.36)
         }

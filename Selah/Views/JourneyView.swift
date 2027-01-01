@@ -172,13 +172,8 @@ private struct Glow: View {
                 .scaleEffect(scale)
                 .shadow(color: Color(0xFFD782, scale > 1 ? 1 : 0), radius: 22 * (scale - 1) / 0.18)
         } keyframes: { _ in
-            if blooms {
-                LinearKeyframe(0.6, duration: 0.01)
-                CubicKeyframe(1.18, duration: 0.5)
-                CubicKeyframe(1.0, duration: 0.8)
-            } else {
-                LinearKeyframe(1.0, duration: 0.01)
-            }
+            CubicKeyframe(1.18, duration: 0.5)
+            CubicKeyframe(1.0, duration: 0.8)
         }
         .onAppear { if blooms && !UIAccessibility.isReduceMotionEnabled { phase = 1 } }
     }
@@ -199,7 +194,7 @@ private struct ReflectionRow: View {
                         .tracking(1)
                         .foregroundStyle(Color(0x905E3B))
                     if !isOpen {
-                        Text(entry.note.count > 72 ? entry.note.prefix(72) + "…" : entry.note[...])
+                        Text(entry.note.count > 72 ? String(entry.note.prefix(72)) + "…" : entry.note)
                             .font(.system(size: 16))
                             .foregroundStyle(Color(0x403A43))
                     }

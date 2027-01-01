@@ -3,7 +3,7 @@ import SwiftUI
 struct WelcomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.metrics) private var metrics
-    private let copy = Content.copy.welcome
+    private let copy = AppContent.copy.welcome
 
     var body: some View {
         VStack(spacing: 0) {
@@ -39,18 +39,18 @@ struct QuestionView: View {
     @Environment(\.metrics) private var metrics
 
     private var question: Questionnaire.Step? {
-        let steps = Content.questionnaire.steps
+        let steps = AppContent.questionnaire.steps
         return step <= steps.count ? steps[step - 1] : nil
     }
 
-    private var total: Int { Content.questionnaire.steps.count + 1 }
+    private var total: Int { AppContent.questionnaire.steps.count + 1 }
 
     private var canContinue: Bool {
         question.map { !model.profile.answers(for: $0).isEmpty } ?? model.profile.hasAllDetails
     }
 
     private var hint: String {
-        let copy = Content.copy.questionnaire
+        let copy = AppContent.copy.questionnaire
         guard let question else { return copy.profileHint }
         return question.multiple ? "\(copy.multipleHint) \(copy.storageHint)" : copy.storageHint
     }
@@ -75,7 +75,7 @@ struct QuestionView: View {
                 }
                 .frame(height: 4)
                 .accessibilityHidden(true)
-                Text(question?.title ?? Content.copy.questionnaire.profileTitle)
+                Text(question?.title ?? AppContent.copy.questionnaire.profileTitle)
                     .font(.georgia(35))
                     .tracking(-1.4)
                     .padding(.top, metrics.h(question == nil ? 3 : 6))
@@ -124,7 +124,7 @@ struct QuestionView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 20) {
-                ForEach(Content.questionnaire.profile) { ProfileFieldView(field: $0) }
+                ForEach(AppContent.questionnaire.profile) { ProfileFieldView(field: $0) }
             }
         }
     }
@@ -190,7 +190,7 @@ private struct ProfileFieldView: View {
 struct CompanionView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.metrics) private var metrics
-    private let copy = Content.copy.companion
+    private let copy = AppContent.copy.companion
 
     var body: some View {
         let body = metrics.h(2.15, 15...19)

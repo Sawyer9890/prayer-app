@@ -72,7 +72,7 @@ struct Copy: Decodable {
 }
 
 /// Everything the app says, loaded once from the JSON files in `Selah/Content`.
-enum Content {
+enum AppContent {
     static let library: PrayerLibrary = load("prayers")
     static let questionnaire: Questionnaire = load("questions")
     static let copy: Copy = load("copy")

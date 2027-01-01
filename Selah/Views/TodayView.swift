@@ -18,7 +18,7 @@ struct TodayView: View {
     }
 
     private var stops: [(title: String, subtitle: String)] {
-        let library = Content.library
+        let library = AppContent.library
         return library.today.map { ($0.title, $0.subtitle ?? "") }
             + [(library.reflection.title, library.reflection.subtitle)]
     }
@@ -144,7 +144,7 @@ struct TodayView: View {
         if !reduceMotion {
             withAnimation(.easeOut(duration: 0.18)) { pressed = index }
         }
-        let library = Content.library
+        let library = AppContent.library
         if index < library.today.count {
             model.move(to: .prayer(PrayerRequest(library.today[index]), back: .today(stop: index)))
         } else {

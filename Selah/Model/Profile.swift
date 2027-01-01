@@ -13,7 +13,7 @@ final class Profile {
     private let store: FileStore<Stored>
     private let questionnaire: Questionnaire
 
-    init(store: FileStore<Stored> = FileStore(name: "profile"), questionnaire: Questionnaire = Content.questionnaire) {
+    init(store: FileStore<Stored> = FileStore(name: "profile"), questionnaire: Questionnaire = AppContent.questionnaire) {
         self.store = store
         self.questionnaire = questionnaire
         stored = store.load() ?? Stored()

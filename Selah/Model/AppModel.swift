@@ -98,6 +98,7 @@ struct Confirmation: Identifiable {
 final class AppModel {
     let journal: Journal
     let profile: Profile
+    let daily = DailyPrayers()
     let plus = PlusStore()
     let reader = PrayerReader()
     let generator: any PrayerGenerator = TemplatePrayerGenerator()

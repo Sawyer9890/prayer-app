@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct SelahApp: App {
     @State private var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         #if DEBUG
@@ -11,6 +12,7 @@ struct SelahApp: App {
             FileStore<[JournalEntry]>(name: "journal").delete()
             FileStore<[Moment]>(name: "moments").delete()
             FileStore<Profile.Stored>(name: "profile").delete()
+            FileStore<DailyContent>(name: "daily").delete()
             AppLanguage.choose(nil)
         }
         // UI tests see what Journey looks like a few days after an important prayer.
@@ -30,6 +32,10 @@ struct SelahApp: App {
     var body: some Scene {
         WindowGroup {
             RootView().environment(model)
+        }
+        .onChange(of: scenePhase, initial: true) {
+            guard scenePhase == .active else { return }
+            Task { await model.daily.refresh() }
         }
     }
 }

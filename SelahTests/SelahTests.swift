@@ -23,8 +23,7 @@ final class SelahTests: XCTestCase {
         XCTAssertEqual(library.today.count, 5)
         XCTAssertEqual(library.categories.map(\.topics.count), Array(repeating: 8, count: 6))
         XCTAssertEqual(library.categories.map(\.free), [true, false, false, false, false, false])
-        let daily = library.daily.indices.flatMap { library.prayers(on: Day(year: 2027, month: 1, day: 1 + $0)) }
-        for prayer in daily + library.categories.flatMap(\.topics) {
+        for prayer in library.categories.flatMap(\.topics) {
             XCTAssertEqual(prayer.lines.first, PrayerText.opening(in: .english), prayer.title)
             XCTAssertEqual(prayer.lines.last, PrayerText.closing(in: .english), prayer.title)
             XCTAssertGreaterThan(prayer.lines.count, 3, prayer.title)
@@ -32,28 +31,83 @@ final class SelahTests: XCTestCase {
     }
 
     func testEveryDayHasAPrayerForEveryStop() {
-        let stops = Set(AppContent.library.today.map(\.id))
-        for (index, set) in AppContent.library.daily.enumerated() {
-            XCTAssertEqual(Set(set.keys), stops, "day \(index)")
+        let content = AppContent.daily
+        XCTAssertEqual(content.daily.count, 30)
+        XCTAssertTrue(content.isComplete(for: AppContent.library.today.map(\.id)))
+        for (index, set) in content.daily.enumerated() {
+            for (stop, prayer) in set {
+                XCTAssertEqual(Set(prayer.keys), ["en", "zh-Hans"], "day \(index) \(stop)")
+                XCTAssertEqual(prayer["en"]?.first, PrayerText.opening(in: .english), "day \(index) \(stop)")
+                XCTAssertEqual(prayer["en"]?.last, PrayerText.closing(in: .english), "day \(index) \(stop)")
+                XCTAssertEqual(prayer["zh-Hans"]?.first, PrayerText.opening(in: .chinese), "day \(index) \(stop)")
+                XCTAssertEqual(prayer["zh-Hans"]?.last, PrayerText.closing(in: .chinese), "day \(index) \(stop)")
+            }
         }
     }
 
+    private func content(version: Int, _ mornings: [[String: [String]]]) -> DailyContent {
+        DailyContent(version: version, daily: mornings.map { ["morning": $0] })
+    }
+
     func testDailyPrayersChangeByDateAndRepeat() {
-        let library = PrayerLibrary(
-            today: [.init(id: "morning", title: "Morning", subtitle: "")],
-            daily: [["morning": ["A"]], ["morning": ["B"]], ["morning": ["C"]]],
-            reflection: .init(title: "", subtitle: ""), categories: [])
-        func line(_ year: Int, _ month: Int, _ day: Int) -> String? {
-            library.prayers(on: Day(year: year, month: month, day: day))[0].lines.first
+        let content = self.content(version: 1, [["en": ["A"], "zh-Hans": ["甲"]], ["en": ["B"]], ["en": ["C"]]])
+        func line(_ year: Int, _ month: Int, _ day: Int, _ language: String = "en") -> String? {
+            content.lines(on: Day(year: year, month: month, day: day), stop: "morning", language: language).first
         }
         XCTAssertEqual([line(2027, 1, 1), line(2027, 1, 2), line(2027, 1, 3), line(2027, 1, 4)], ["A", "B", "C", "A"])
         XCTAssertEqual(line(2026, 12, 31), "C")
         // Day 72 and 73, across the start of US daylight saving time.
         XCTAssertEqual([line(2027, 3, 14), line(2027, 3, 15)], ["A", "B"])
+        XCTAssertEqual(line(2027, 1, 1, "zh-Hans"), "甲")
+        XCTAssertEqual(line(2027, 1, 2, "zh-Hans"), "B", "falls back to English")
+    }
+
+    func testIncompleteDailyPrayersAreRejected() {
+        let good = ["en": ["A", "B", "C"]]
+        XCTAssertTrue(content(version: 1, [good]).isComplete(for: ["morning"]))
+        XCTAssertFalse(content(version: 1, [good]).isComplete(for: ["morning", "midday"]))
+        XCTAssertFalse(content(version: 1, [good, ["zh-Hans": ["A", "B", "C"]]]).isComplete(for: ["morning"]))
+        XCTAssertFalse(content(version: 1, [["en": ["A", " ", "C"]]]).isComplete(for: ["morning"]))
+        XCTAssertFalse(content(version: 1, []).isComplete(for: ["morning"]))
+        XCTAssertFalse(content(version: 0, [good]).isComplete(for: ["morning"]))
+    }
+
+    func testNewerPrayersAreDownloadedOncePerDayAndKept() async throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [FakeServer.self]
+        let store = FileStore<DailyContent>(name: "daily", folder: folder)
+        func prayers() -> DailyPrayers {
+            DailyPrayers(store: store, defaults: defaults, session: URLSession(configuration: configuration))
+        }
+        let bundled = AppContent.daily
+        let daily = prayers()
+
+        // A failed or broken download changes nothing, and the next one is still tried.
+        FakeServer.reply = (404, Data())
+        await daily.refresh()
+        FakeServer.reply = (200, Data("{".utf8))
+        await daily.refresh()
+        XCTAssertEqual(daily.content.version, bundled.version)
+
+        let newer = DailyContent(version: bundled.version + 1, daily: bundled.daily.reversed())
+        FakeServer.reply = (200, try JSONEncoder().encode(newer))
+        await daily.refresh()
+        XCTAssertEqual(daily.content.version, newer.version)
+        XCTAssertEqual(daily.content.daily, newer.daily)
+        XCTAssertEqual(prayers().content.version, newer.version, "kept after a restart")
+
+        // It already checked today.
+        let newest = DailyContent(version: bundled.version + 2, daily: bundled.daily)
+        FakeServer.reply = (200, try JSONEncoder().encode(newest))
+        await daily.refresh()
+        XCTAssertEqual(daily.content.version, newer.version)
     }
 
     func testCopyHasNoDemoWording() throws {
-        for name in ["copy", "questions", "prayers", "copy.zh-Hans", "prayers.zh-Hans", "interface.zh-Hans"] {
+        for name in ["copy", "questions", "prayers", "daily", "copy.zh-Hans", "prayers.zh-Hans", "interface.zh-Hans"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"))
             let text = try String(contentsOf: url, encoding: .utf8).lowercased()
             for word in ["demo", "preview", "browser", "演示", "预览", "浏览器"] { XCTAssertFalse(text.contains(word), "\(name): \(word)") }
@@ -353,5 +407,22 @@ final class SelahTests: XCTestCase {
         for center in physics.centers(at: now) {
             XCTAssertTrue((-1...size.width + 1).contains(center.x) && (-1...size.height + 1).contains(center.y))
         }
+    }
+}
+
+/// Answers every request with `reply`, so tests never use the network.
+private final class FakeServer: URLProtocol {
+    nonisolated(unsafe) static var reply = (status: 200, body: Data())
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func stopLoading() {}
+
+    override func startLoading() {
+        let response = HTTPURLResponse(
+            url: request.url!, statusCode: Self.reply.status, httpVersion: nil, headerFields: nil)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Self.reply.body)
+        client?.urlProtocolDidFinishLoading(self)
     }
 }

@@ -154,7 +154,8 @@ struct TodayView: View {
         }
         let library = AppContent.library
         if index < library.today.count {
-            model.move(to: .prayer(PrayerRequest(library.prayers(on: Day())[index]), back: .today(stop: index)))
+            let prayers = model.daily.prayers(on: Day(), language: AppLanguage.current.rawValue)
+            model.move(to: .prayer(PrayerRequest(prayers[index]), back: .today(stop: index)))
         } else {
             model.move(to: model.todaysReflection)
         }

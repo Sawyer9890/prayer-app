@@ -1,0 +1,46 @@
+name: Daily prayers
+
+# Checks Selah/Content/daily.json and, on main, publishes it where the app looks for updates.
+# Needs Settings > Pages > Source set to "GitHub Actions".
+
+on:
+  pull_request:
+    paths: [Selah/Content/daily.json, scripts/check_daily.py, .github/workflows/daily-prayers.yml]
+  push:
+    branches: [main]
+    paths: [Selah/Content/daily.json, scripts/check_daily.py, .github/workflows/daily-prayers.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-prayers-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/check_daily.py https://sawyer9890.github.io/prayer-app/daily.json
+      - run: mkdir site && cp Selah/Content/daily.json site/
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}daily.json
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

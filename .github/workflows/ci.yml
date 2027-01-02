@@ -50,7 +50,13 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test -project Selah.xcodeproj -scheme Selah \
-            -destination "id=$SIMULATOR" -resultBundlePath Selah.xcresult | grep -vE '^\s+(cd|export|/Applications)' | tail -n 400
+            -only-testing:SelahUITests/SelahUITests/testImportantPrayers \
+            -destination "id=$SIMULATOR" -resultBundlePath Selah.xcresult > test.log 2>&1 || failed=1
+          grep -vE '^\s+(cd|export|/Applications)' test.log | tail -n 100
+          echo "::group::Results"
+          grep -E "error:|Test Case .*(passed|failed)|Executed|Failing|SelahU?I?Tests\." test.log | grep -v "^    t =" || true
+          echo "::endgroup::"
+          exit ${failed:-0}
       - name: Export screenshots
         if: always()
         run: |

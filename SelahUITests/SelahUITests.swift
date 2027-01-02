@@ -14,6 +14,10 @@ final class SelahUITests: XCTestCase {
         app.launch()
     }
 
+    override func tearDown() async throws {
+        if let run = testRun, run.totalFailureCount > 0 { shot("failed-\(run.test.name)") }
+    }
+
     private func shot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
@@ -363,6 +367,7 @@ final class SelahUITests: XCTestCase {
 
         // Switching to English and back changes the whole app, and the answers stay selected
         tap("设置")
+        Thread.sleep(forTimeInterval: 1)
         shot("41-zh-settings")
         card("语言").tap()
         XCTAssertTrue(app.buttons["language.en"].waitForExistence(timeout: 8))

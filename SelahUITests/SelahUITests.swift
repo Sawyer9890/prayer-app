@@ -214,39 +214,6 @@ final class SelahUITests: XCTestCase {
         tap("Amen")
     }
 
-    func testTabDiagnostic() {
-        continueAfterFailure = true
-        finishOnboarding()
-        pray("Interview", in: "Life Moments")
-        tap("Skip")
-        var misses = 0
-        for round in 1...20 {
-            let typed = round % 3 != 0
-            if typed {
-                pray("Interview", in: "Life Moments")
-                tap("This is about something new")
-                XCTAssertTrue(app.buttons["This is about something new"].waitForNonExistence(timeout: 5))
-                write("Second company")
-                tap("Save")
-                XCTAssertTrue(app.buttons["Interview"].waitForExistence(timeout: patience))
-            } else {
-                tap("Explore")
-                tap("Life Moments")
-                XCTAssertTrue(app.buttons["Interview"].waitForExistence(timeout: patience))
-            }
-            tap("Journey")
-            if !app.buttons["litDay"].waitForExistence(timeout: 6) {
-                misses += 1
-                print("MISS round \(round) typed \(typed)")
-                shot("miss-\(round)")
-                print(app.debugDescription)
-                tap("Journey")
-                print("SECOND TAP \(app.buttons["litDay"].waitForExistence(timeout: 6))")
-            } else { print("HIT round \(round) typed \(typed)") }
-        }
-        XCTAssertEqual(misses, 0)
-    }
-
     func testImportantPrayers() {
         finishOnboarding()
 

@@ -32,7 +32,7 @@ jobs:
       fail-fast: false
       matrix:
         # The "full-test" label runs everything five times on the same code.
-        round: [1, 2, 3, 4, 5]
+        round: ${{ fromJSON(contains(github.event.pull_request.labels.*.name, 'full-test') && '[1,2,3,4,5]' || '[1]') }}
     steps:
       - uses: actions/checkout@v7
       - name: Pick a simulator
@@ -63,15 +63,12 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
-          if [ ${{ matrix.round }} -gt 3 ]; then for _ in $(seq 1); do yes > /dev/null & done; fi
           xcodebuild test-without-building -project Selah.xcodeproj -scheme Selah \
-            -destination "id=$SIMULATOR" -only-testing:SelahUITests/SelahUITests/testTabDiagnostic -resultBundlePath Selah.xcresult > test.log 2>&1 || failed=1
+            -destination "id=$SIMULATOR" -resultBundlePath Selah.xcresult > test.log 2>&1 || failed=1
           grep -vE '^\s+(cd|export|/Applications)' test.log | tail -n 100
           echo "::group::Results"
           grep -E "^/.*error:|^Test Case .*(passed|failed)|Executed|^Failing|^\s+Selah(UI)?Tests\." test.log | grep -v "^    t =" || true
           echo "::endgroup::"
-          pkill yes || true
-          xcrun simctl spawn "$SIMULATOR" log show --last 40m --style compact --predicate 'eventMessage BEGINSWITH "DIAG "' > diag.log || true
           exit ${failed:-0}
       - name: Export screenshots
         if: always()
@@ -93,4 +90,9 @@ jobs:
           path: |
             screenshots/*.png
             test.log
-            diag.log
+      # Holds a video of the failed test.
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: result-${{ matrix.round }}
+          path: Selah.xcresult

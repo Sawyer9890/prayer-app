@@ -21,11 +21,33 @@ final class SelahTests: XCTestCase {
         XCTAssertEqual(library.today.count, 5)
         XCTAssertEqual(library.categories.map(\.topics.count), Array(repeating: 8, count: 6))
         XCTAssertEqual(library.categories.map(\.free), [true, false, false, false, false, false])
-        for prayer in library.today + library.categories.flatMap(\.topics) {
+        let daily = library.daily.indices.flatMap { library.prayers(on: Day(year: 2027, month: 1, day: 1 + $0)) }
+        for prayer in daily + library.categories.flatMap(\.topics) {
             XCTAssertEqual(prayer.lines.first, PrayerText.opening, prayer.title)
             XCTAssertEqual(prayer.lines.last, PrayerText.closing, prayer.title)
             XCTAssertGreaterThan(prayer.lines.count, 3, prayer.title)
         }
+    }
+
+    func testEveryDayHasAPrayerForEveryStop() {
+        let stops = Set(AppContent.library.today.map(\.id))
+        for (index, set) in AppContent.library.daily.enumerated() {
+            XCTAssertEqual(Set(set.keys), stops, "day \(index)")
+        }
+    }
+
+    func testDailyPrayersChangeByDateAndRepeat() {
+        let library = PrayerLibrary(
+            today: [.init(id: "morning", title: "Morning", subtitle: "")],
+            daily: [["morning": ["A"]], ["morning": ["B"]], ["morning": ["C"]]],
+            reflection: .init(title: "", subtitle: ""), categories: [])
+        func line(_ year: Int, _ month: Int, _ day: Int) -> String? {
+            library.prayers(on: Day(year: year, month: month, day: day))[0].lines.first
+        }
+        XCTAssertEqual([line(2027, 1, 1), line(2027, 1, 2), line(2027, 1, 3), line(2027, 1, 4)], ["A", "B", "C", "A"])
+        XCTAssertEqual(line(2026, 12, 31), "C")
+        // Day 72 and 73, across the start of US daylight saving time.
+        XCTAssertEqual([line(2027, 3, 14), line(2027, 3, 15)], ["A", "B"])
     }
 
     func testCopyHasNoDemoWording() throws {

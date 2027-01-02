@@ -9,6 +9,7 @@ struct TodayView: View {
     @State private var progress: CGFloat
     @State private var pressed: Int?
     @State private var timeOfDay = TimeOfDay.current
+    @State private var day = Day()
 
     private let clock = Timer.publish(every: 15, on: .main, in: .common).autoconnect()
 
@@ -21,7 +22,7 @@ struct TodayView: View {
 
     private var stops: [(title: String, subtitle: String)] {
         let library = AppContent.library
-        return library.today.map { ($0.title, $0.subtitle ?? "") }
+        return library.today.map { ($0.title, $0.subtitle) }
             + [(library.reflection.title, library.reflection.subtitle)]
     }
 
@@ -34,6 +35,7 @@ struct TodayView: View {
                     dial(height: height, step: step, scroller: scroller)
                         .onAppear { scroller.scrollTo(firstStop, anchor: .center) }
                         .onReceive(clock) { _ in
+                            day = Day()
                             // Follow the clock if the app stays open into the next part of the day.
                             if TimeOfDay.current != timeOfDay {
                                 timeOfDay = TimeOfDay.current
@@ -116,10 +118,9 @@ struct TodayView: View {
     }
 
     private var date: some View {
-        let today = Day()
-        return VStack(spacing: 10) {
-            Text(today.formatted("EEEE").uppercased()).font(.system(size: 12)).tracking(3)
-            Text(today.formatted("MMMM d")).font(.baskerville(metrics.w(7.2, 25...34))).tracking(-0.6)
+        VStack(spacing: 10) {
+            Text(day.formatted("EEEE").uppercased()).font(.system(size: 12)).tracking(3)
+            Text(day.formatted("MMMM d")).font(.baskerville(metrics.w(7.2, 25...34))).tracking(-0.6)
         }
         .foregroundStyle(.white)
         .shadow(color: Color(0x404058, 0.4), radius: 2, y: 1)
@@ -153,7 +154,7 @@ struct TodayView: View {
         }
         let library = AppContent.library
         if index < library.today.count {
-            model.move(to: .prayer(PrayerRequest(library.today[index]), back: .today(stop: index)))
+            model.move(to: .prayer(PrayerRequest(library.prayers(on: Day())[index]), back: .today(stop: index)))
         } else {
             model.move(to: model.todaysReflection)
         }

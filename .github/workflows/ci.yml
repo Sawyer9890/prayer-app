@@ -73,4 +73,6 @@ jobs:
         if: always()
         with:
           name: screenshots-${{ matrix.round }}
-          path: screenshots/*.png
+          path: |
+            screenshots/*.png
+            test.log

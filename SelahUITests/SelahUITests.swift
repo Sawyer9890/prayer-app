@@ -4,6 +4,8 @@ import XCTest
 @MainActor
 final class SelahUITests: XCTestCase {
     private var app: XCUIApplication!
+    /// How long a screen may take to appear. Shared build machines can be several times slower than a phone.
+    private let patience: TimeInterval = 30
     /// The tests find buttons by their English names, whatever the simulator's language is.
     private let english = ["-AppleLanguages", "(en)"]
 
@@ -27,13 +29,13 @@ final class SelahUITests: XCTestCase {
 
     private func tap(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = app.buttons[label].firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: 8), "No button “\(label)”", file: file, line: line)
+        XCTAssertTrue(button.waitForExistence(timeout: patience), "No button “\(label)”", file: file, line: line)
         button.tap()
     }
 
     private func see(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(
-            app.staticTexts[text].firstMatch.waitForExistence(timeout: 8), "No text “\(text)”", file: file, line: line)
+            app.staticTexts[text].firstMatch.waitForExistence(timeout: patience), "No text “\(text)”", file: file, line: line)
     }
 
     private func tapCenter() {
@@ -42,7 +44,7 @@ final class SelahUITests: XCTestCase {
 
     func testWholeApp() {
         // First launch
-        XCTAssertTrue(app.buttons["Get started"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Get started"].waitForExistence(timeout: patience))
         shot("01-welcome")
         tap("Get started")
         see("How did you find Selah?")
@@ -63,13 +65,13 @@ final class SelahUITests: XCTestCase {
         tap("Finish")
         Thread.sleep(forTimeInterval: 1.1)
         shot("04-blessing")
-        XCTAssertTrue(app.buttons["Begin praying"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Begin praying"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 3.5)
         shot("05-companion")
         tap("Begin praying")
 
         // Today, and the first Amen
-        XCTAssertTrue(app.buttons["Today"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Today"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1)
         tap("Explore")
         see("Prayers for every season")
@@ -88,11 +90,11 @@ final class SelahUITests: XCTestCase {
         let stop = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", expected)).firstMatch
         XCTAssertEqual(stop.frame.midY, app.windows.firstMatch.frame.midY, accuracy: 60)
         tapCenter()
-        XCTAssertTrue(app.buttons["Amen"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Amen"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1)
         shot("07-prayer-free")
         tap("Amen")
-        XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 2)
         shot("08-journey")
 
@@ -101,7 +103,7 @@ final class SelahUITests: XCTestCase {
         see("Prayers for every season")
         shot("09-explore")
         tap("Emotions")
-        XCTAssertTrue(app.buttons["Hope"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Hope"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1.5)
         shot("10-bubbles")
         tap("Hope")
@@ -109,7 +111,7 @@ final class SelahUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.6)
         shot("11-plus")
         tap("Get yearly Plus")
-        XCTAssertTrue(app.buttons["Play prayer"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Play prayer"].waitForExistence(timeout: patience))
         tap("Play prayer")
         see("Listening")
         Thread.sleep(forTimeInterval: 1)
@@ -117,7 +119,7 @@ final class SelahUITests: XCTestCase {
         tap("Pause prayer")
         see("Paused · resumes from this sentence")
         tap("Go back")
-        XCTAssertTrue(app.buttons["Hope"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Hope"].waitForExistence(timeout: patience))
 
         // The daily reflection
         tap("Today")
@@ -131,18 +133,18 @@ final class SelahUITests: XCTestCase {
         shot("13-today-reflection")
         tapCenter()
         let editor = app.textViews.firstMatch
-        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        XCTAssertTrue(editor.waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 0.6)
         shot("14-reflect")
         editor.tap()
         editor.typeText("I walked home in the rain and called my sister.")
         shot("15-reflect-typing")
         tap("Turn today into a prayer")
-        XCTAssertTrue(app.buttons["Amen"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Amen"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1)
         shot("16-reflection-prayer")
         tap("Amen")
-        XCTAssertTrue(app.buttons["Journey"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Journey"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 2.2)
         tap("Journey")
         see("Daily reflections")
@@ -168,7 +170,7 @@ final class SelahUITests: XCTestCase {
         app.launchArguments = english
         app.launch()
         tap("Journey")
-        XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: patience))
     }
 
     private func finishOnboarding() {
@@ -180,10 +182,10 @@ final class SelahUITests: XCTestCase {
         see("A little about you")
         for field in ["gender", "age", "faith", "country"] { tap("\(field).Prefer not to say") }
         tap("Finish")
-        XCTAssertTrue(app.buttons["Begin praying"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.buttons["Begin praying"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 3.5)
         tap("Begin praying")
-        XCTAssertTrue(app.buttons["Explore"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Explore"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1)
     }
 
@@ -193,7 +195,7 @@ final class SelahUITests: XCTestCase {
 
     private func write(_ text: String) {
         let editor = app.textViews.firstMatch
-        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        XCTAssertTrue(editor.waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 0.6)
         editor.tap()
         editor.typeText(text)
@@ -204,7 +206,7 @@ final class SelahUITests: XCTestCase {
         tap("Explore")
         see("Prayers for every season")
         tap(category)
-        XCTAssertTrue(app.buttons[topic].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons[topic].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1)
         tap(topic)
         let plus = app.buttons["Get yearly Plus"]
@@ -223,8 +225,8 @@ final class SelahUITests: XCTestCase {
         shot("21-keep-prayer")
         write("Interview on Thursday at ten")
         tap("Save")
-        XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: 8))
-        XCTAssertTrue(card("Interview on Thursday at ten").waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: patience))
+        XCTAssertTrue(card("Interview on Thursday at ten").waitForExistence(timeout: patience))
         XCTAssertFalse(card("What has happened since?").exists)
         app.swipeUp()
         Thread.sleep(forTimeInterval: 1)
@@ -232,7 +234,7 @@ final class SelahUITests: XCTestCase {
 
         // An everyday prayer is only counted
         pray("Before meals", in: "Everyday")
-        XCTAssertTrue(app.buttons["Before meals"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Before meals"].waitForExistence(timeout: patience))
         XCTAssertFalse(app.buttons["Skip"].exists)
 
         // Emotions ask first
@@ -244,21 +246,21 @@ final class SelahUITests: XCTestCase {
         pray("Hope", in: "Emotions")
         see("Keep this prayer?")
         tap("Keep in Journey")
-        XCTAssertTrue(app.buttons["Hope"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Hope"].waitForExistence(timeout: patience))
 
         // The same topic continues its card, unless it is about something new
         pray("Interview", in: "Life Moments")
-        XCTAssertTrue(app.buttons["This is about something new"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["This is about something new"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1)
         shot("24-continue-card")
         tap("This is about something new")
         XCTAssertTrue(app.buttons["This is about something new"].waitForNonExistence(timeout: 5))
         write("Second company")
         tap("Save")
-        XCTAssertTrue(app.buttons["Interview"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Interview"].waitForExistence(timeout: patience))
         tap("Journey")
         for text in ["Interview on Thursday at ten", "Second company", "Hope"] {
-            XCTAssertTrue(card(text).waitForExistence(timeout: 8), text)
+            XCTAssertTrue(card(text).waitForExistence(timeout: patience), text)
         }
         XCTAssertFalse(card("Gratitude").exists)
         XCTAssertFalse(card("Before meals").exists)
@@ -272,12 +274,12 @@ final class SelahUITests: XCTestCase {
         app.launchArguments = english + ["-ageMoments"]
         app.launch()
         tap("Journey")
-        XCTAssertTrue(card("What has happened since?").waitForExistence(timeout: 8))
+        XCTAssertTrue(card("What has happened since?").waitForExistence(timeout: patience))
         app.swipeUp()
         Thread.sleep(forTimeInterval: 1)
         shot("25-journey-question")
         card("Interview on Thursday at ten").tap()
-        XCTAssertTrue(app.buttons["Write it down"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Write it down"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1)
         shot("26-card")
         tap("Write it down")
@@ -289,7 +291,7 @@ final class SelahUITests: XCTestCase {
         // Praying it again returns to the card, which keeps count
         tap("Pray again")
         tap("Amen")
-        XCTAssertTrue(app.buttons["Pray again"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Pray again"].waitForExistence(timeout: patience))
         XCTAssertTrue(app.staticTexts.matching(
             NSPredicate(format: "label BEGINSWITH 'Prayed 2 times'")).firstMatch.exists)
         app.swipeUp()
@@ -301,7 +303,7 @@ final class SelahUITests: XCTestCase {
         app.launchArguments = english
         app.launch()
         tap("Journey")
-        XCTAssertTrue(card("They called back. I start in February.").waitForExistence(timeout: 8))
+        XCTAssertTrue(card("They called back. I start in February.").waitForExistence(timeout: patience))
         app.swipeUp()
         Thread.sleep(forTimeInterval: 1)
         shot("29-journey-outcome")
@@ -310,7 +312,7 @@ final class SelahUITests: XCTestCase {
         see("Delete this card?")
         tap("Delete")
         XCTAssertTrue(card("Second company").waitForNonExistence(timeout: 5))
-        XCTAssertTrue(card("They called back. I start in February.").waitForExistence(timeout: 8))
+        XCTAssertTrue(card("They called back. I start in February.").waitForExistence(timeout: patience))
     }
 
     func testChinese() {
@@ -318,7 +320,7 @@ final class SelahUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-resetData", "-AppleLanguages", "(zh-Hans)"]
         app.launch()
-        XCTAssertTrue(app.buttons["开始使用"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["开始使用"].waitForExistence(timeout: patience))
         shot("30-zh-welcome")
         tap("开始使用")
         for answer in ["教会", "每天一次", "家里", "不知道说什么"] {
@@ -330,11 +332,11 @@ final class SelahUITests: XCTestCase {
         for field in ["gender", "age", "faith", "country"] { tap("\(field).Prefer not to say") }
         shot("32-zh-about-you")
         tap("完成")
-        XCTAssertTrue(app.buttons["开始祷告"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.buttons["开始祷告"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 3.5)
         shot("33-zh-companion")
         tap("开始祷告")
-        XCTAssertTrue(app.buttons["今日"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["今日"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1)
         shot("34-zh-today")
 
@@ -343,21 +345,21 @@ final class SelahUITests: XCTestCase {
         see("每个时刻的祷告")
         shot("35-zh-explore")
         tap("人生时刻")
-        XCTAssertTrue(app.buttons["面试"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["面试"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1.5)
         shot("36-zh-bubbles")
         tap("面试")
-        XCTAssertTrue(app.buttons["订阅年付 Plus"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["订阅年付 Plus"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 0.6)
         shot("37-zh-plus")
         tap("订阅年付 Plus")
-        XCTAssertTrue(app.buttons["阿们"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["阿们"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 1)
         shot("38-zh-prayer")
         tap("阿们")
         see("这篇祷告是为了什么事？")
         tap("跳过")
-        XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: patience))
         Thread.sleep(forTimeInterval: 2)
         shot("39-zh-journey")
         card("面试").tap()
@@ -370,13 +372,13 @@ final class SelahUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         shot("41-zh-settings")
         card("语言").tap()
-        XCTAssertTrue(app.buttons["language.en"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["language.en"].waitForExistence(timeout: patience))
         shot("42-zh-language")
         tap("language.en")
         see("Settings")
         XCTAssertTrue(app.buttons["Today"].exists)
         tap("Journey")
-        XCTAssertTrue(card("Interview").waitForExistence(timeout: 8))
+        XCTAssertTrue(card("Interview").waitForExistence(timeout: patience))
 
         // The choice is kept when the app restarts, on an English phone too
         tap("Settings")
@@ -386,7 +388,7 @@ final class SelahUITests: XCTestCase {
         app.terminate()
         app.launchArguments = []
         app.launch()
-        XCTAssertTrue(app.buttons["今日"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["今日"].waitForExistence(timeout: patience))
         tap("历程")
         tap("设置")
         card("语言").tap()

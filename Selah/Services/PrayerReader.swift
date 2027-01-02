@@ -48,13 +48,14 @@ final class PrayerReader: NSObject {
         synthesizer.delegate = self
     }
 
-    static func voices(for language: AppLanguage) -> [AVSpeechSynthesisVoice] {
+    /// Can take seconds the first time, so it must not run on the main thread.
+    nonisolated static func voices(for language: AppLanguage) -> [AVSpeechSynthesisVoice] {
         AVSpeechSynthesisVoice.speechVoices()
             .filter { voice($0, speaks: language) }
             .sorted { ($0.name, $0.language) < ($1.name, $1.language) }
     }
 
-    private static func voice(_ voice: AVSpeechSynthesisVoice, speaks language: AppLanguage) -> Bool {
+    private nonisolated static func voice(_ voice: AVSpeechSynthesisVoice, speaks language: AppLanguage) -> Bool {
         // Cantonese voices read the same text, but not in the Chinese most listeners expect.
         voice.language.hasPrefix("en") ? language == .english
             : language == .chinese && (voice.language.hasPrefix("zh-CN") || voice.language.hasPrefix("zh-TW"))

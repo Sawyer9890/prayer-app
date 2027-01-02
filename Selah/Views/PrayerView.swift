@@ -137,12 +137,9 @@ struct PrayerView: View {
 
 private struct PlayerBar: View {
     @Environment(AppModel.self) private var model
-    @State private var voices: [AVSpeechSynthesisVoice]
-
-    /// Takes the prayer's language, which differs from the app's if that was changed after it was saved.
-    init(language: AppLanguage) {
-        _voices = State(initialValue: PrayerReader.voices(for: language))
-    }
+    /// The prayer's language, which differs from the app's if that was changed after it was saved.
+    let language: AppLanguage
+    @State private var voices: [AVSpeechSynthesisVoice] = []
 
     var body: some View {
         @Bindable var reader = model.reader
@@ -174,6 +171,10 @@ private struct PlayerBar: View {
         .padding(6)
         .background(Color(0xF4EADE), in: .capsule)
         .overlay { Capsule().stroke(.white.opacity(0.6)) }
+        .task {
+            let language = language
+            voices = await Task.detached { PrayerReader.voices(for: language) }.value
+        }
         .onChange(of: reader.mode) { reader.settingsChanged() }
         .onChange(of: reader.voiceID) { reader.settingsChanged() }
     }

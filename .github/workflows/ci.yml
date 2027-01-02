@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
 
@@ -27,6 +28,11 @@ jobs:
   test:
     runs-on: macos-26
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # The "full-test" label runs everything five times on the same code.
+        round: ${{ fromJSON(contains(github.event.pull_request.labels.*.name, 'full-test') && '[1,2,3,4,5]' || '[1]') }}
     steps:
       - uses: actions/checkout@v7
       - name: Pick a simulator
@@ -40,11 +46,30 @@ jobs:
           print(max(phones)[2])")
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing -project Selah.xcodeproj -scheme Selah -destination "id=$SIMULATOR" -quiet
+      - name: Let the simulator settle
+        # A new simulator starts hundreds of background tasks. Until they finish, the Mac can freeze for a minute.
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR" -b
+          xcrun simctl launch "$SIMULATOR" com.apple.Preferences
+          for _ in $(seq 24); do
+            sleep 15
+            load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
+            echo "load $load"
+            if [ "$load" -lt 25 ]; then break; fi
+          done
       - name: Test
         run: |
           set -o pipefail
-          xcodebuild test -project Selah.xcodeproj -scheme Selah \
-            -destination "id=$SIMULATOR" -resultBundlePath Selah.xcresult | grep -vE '^\s+(cd|export|/Applications)' | tail -n 400
+          xcodebuild test-without-building -project Selah.xcodeproj -scheme Selah \
+            -destination "id=$SIMULATOR" -resultBundlePath Selah.xcresult > test.log 2>&1 || failed=1
+          grep -vE '^\s+(cd|export|/Applications)' test.log | tail -n 100
+          echo "::group::Results"
+          grep -E "^/.*error:|^Test Case .*(passed|failed)|Executed|^Failing|^\s+Selah(UI)?Tests\." test.log | grep -v "^    t =" || true
+          echo "::endgroup::"
+          exit ${failed:-0}
       - name: Export screenshots
         if: always()
         run: |
@@ -61,5 +86,13 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: screenshots
-          path: screenshots/*.png
+          name: screenshots-${{ matrix.round }}
+          path: |
+            screenshots/*.png
+            test.log
+      # Holds a video of the failed test.
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: result-${{ matrix.round }}
+          path: Selah.xcresult

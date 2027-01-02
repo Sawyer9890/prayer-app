@@ -6,15 +6,31 @@ struct PrayerRequest: Equatable {
     let lines: [String]
     /// Set when the prayer was made from a reflection.
     var reflection: UUID?
+    /// Set when the prayer was chosen in Explore.
+    var topic: Topic?
+    /// Set when a prayer kept in Journey is prayed again.
+    var moment: UUID?
 
-    init(_ prayer: Prayer) {
+    struct Topic: Equatable {
+        let prayer: Prayer
+        let category: PrayerCategory
+    }
+
+    init(_ prayer: Prayer, in category: PrayerCategory? = nil) {
         title = prayer.title
         lines = prayer.lines
+        topic = category.map { Topic(prayer: prayer, category: $0) }
+    }
+
+    init(_ moment: Moment) {
+        title = moment.localizedTitle
+        lines = moment.lines
+        self.moment = moment.id
     }
 
     init(reflection entry: JournalEntry) {
-        title = "Today’s reflection"
-        lines = PrayerText.lines(for: entry.prayer ?? "")
+        title = tr("Today’s reflection")
+        lines = PrayerText.lines(for: entry.prayer ?? "", in: entry.language ?? .english)
         reflection = entry.id
     }
 }
@@ -32,8 +48,13 @@ indirect enum Route: Equatable {
     case savedReflection(UUID, back: Route)
     /// Today's reflection was prayed and then deleted, so the next one opens tomorrow.
     case reflectionLocked
+    /// Follows the Amen of a prayer that can be kept. `id` is `nil` until the user chooses to keep it.
+    case keepMoment(PrayerRequest.Topic, id: UUID?, next: Route)
+    case moment(UUID, back: Route)
+    case editMoment(UUID, MomentPart, back: Route)
     case journey(day: Day? = nil, bloom: Bool = false)
     case settings
+    case language
     case personal
     case editDetail(Int)
     case plus(topic: String, close: Route, resume: Route)
@@ -50,8 +71,9 @@ indirect enum Route: Equatable {
         switch self {
         case .today, .reflect: .today
         case .explore, .category: .explore
-        case .journey, .settings, .personal, .editDetail: .journey
-        case .onboarding, .companion, .prayer, .savedReflection, .reflectionLocked, .plus: nil
+        case .journey, .settings, .language, .personal, .editDetail: .journey
+        case .onboarding, .companion, .prayer, .savedReflection, .reflectionLocked, .keepMoment, .moment, .editMoment,
+            .plus: nil
         }
     }
 
@@ -76,12 +98,14 @@ struct Confirmation: Identifiable {
 final class AppModel {
     let journal: Journal
     let profile: Profile
+    let daily = DailyPrayers()
     let plus = PlusStore()
     let reader = PrayerReader()
     let generator: any PrayerGenerator = TemplatePrayerGenerator()
 
     private(set) var route: Route
     private(set) var routeID = 0
+    private(set) var language = AppLanguage.current
     private(set) var opacity = 1.0
     private(set) var offset = 0.0
     private(set) var isBlessing = false
@@ -99,6 +123,13 @@ final class AppModel {
     }
 
     var reducesMotion: Bool { UIAccessibility.isReduceMotionEnabled }
+
+    /// Changes the language of the whole app at once. `nil` follows the phone.
+    func choose(_ choice: AppLanguage?) {
+        AppLanguage.choose(choice)
+        language = .current
+        show(.settings)
+    }
 
     /// Shows a screen at once, like switching tabs.
     func show(_ next: Route) {
@@ -128,9 +159,9 @@ final class AppModel {
 
     func openPrayer(_ prayer: Prayer, in category: Int) {
         let back = Route.category(category)
-        let next = Route.prayer(PrayerRequest(prayer), back: back)
-        let isFree = AppContent.library.categories[category].free
-        move(to: isFree || plus.isActive ? next : .plus(topic: prayer.title, close: back, resume: next))
+        let chosen = AppContent.library.categories[category]
+        let next = Route.prayer(PrayerRequest(prayer, in: chosen), back: back)
+        move(to: chosen.free || plus.isActive ? next : .plus(topic: prayer.title, close: back, resume: next))
     }
 
     /// "What happened today?" opens today's saved prayer once there is one.
@@ -149,13 +180,22 @@ final class AppModel {
         reader.stop()
         let first = journal.amen(title: request.title, reflection: request.reflection)
         month = Month()
-        if first {
-            bless(then: .journey(bloom: true))
+        let next: Route = if first {
+            .journey(bloom: true)
         } else if request.reflection != nil {
-            bless(then: .reflectionStop)
+            .reflectionStop
         } else {
-            bless(then: back)
+            back
         }
+        if let id = request.moment { journal.prayAgain(id) }
+        bless(then: keepMoment(request.topic, next: next) ?? next)
+    }
+
+    /// Everyday prayers are only counted. The others get a card in Journey, or the offer of one.
+    private func keepMoment(_ topic: PrayerRequest.Topic?, next: Route) -> Route? {
+        guard let topic, let keep = topic.category.keep else { return nil }
+        let id = keep == .always ? journal.keepOrContinue(topic.prayer, in: topic.category.id) : nil
+        return .keepMoment(topic, id: id, next: next)
     }
 
     private func bless(then next: Route) {
@@ -177,23 +217,39 @@ final class AppModel {
     }
 
     func confirmDelete(_ entry: JournalEntry, then next: Route) {
-        let what = entry.prayer == nil ? "reflection" : "reflection and its prayer"
-        var message = "Your \(what) from \(entry.day.formatted("MMMM d, yyyy")) will be permanently removed"
-            + " from this device. Your prayer count won’t change."
+        let date = entry.day.formatted("MMMM d, yyyy")
+        var message = entry.prayer == nil
+            ? tr("Your reflection from %@ will be permanently removed from this device.", date)
+            : tr("Your reflection and its prayer from %@ will be permanently removed from this device.", date)
+        message += tr(" Your prayer count won’t change.")
         if entry.day == Day() && entry.generated {
-            message += " You can write another reflection and create a new prayer tomorrow."
+            message += tr(" You can write another reflection and create a new prayer tomorrow.")
         }
         confirmation = Confirmation(
-            title: entry.prayer == nil ? "Delete reflection?" : "Delete reflection and prayer?",
-            message: message, action: "Delete"
+            title: tr(entry.prayer == nil ? "Delete reflection?" : "Delete reflection and prayer?"),
+            message: message, action: tr("Delete")
         ) {
             self.journal.deleteReflection(entry.id)
             self.show(next)
         }
     }
 
+    func confirmDelete(_ moment: Moment, then next: Route) {
+        confirmation = Confirmation(
+            title: tr("Delete this card?"),
+            message: tr(
+                "Your “%1$@” card from %2$@ and everything you wrote on it will be permanently removed from this device.",
+                moment.localizedTitle, moment.firstDay.formatted("MMMM d, yyyy"))
+                + tr(" Your prayer count won’t change."),
+            action: tr("Delete")
+        ) {
+            self.journal.deleteMoment(moment.id)
+            self.show(next)
+        }
+    }
+
     func confirmClearHistory() {
-        confirmation = Confirmation(title: "Clear all history?", action: "Clear") {
+        confirmation = Confirmation(title: tr("Clear all history?"), action: tr("Clear")) {
             self.journal.clear()
             self.show(.journey())
         }
@@ -201,10 +257,11 @@ final class AppModel {
 
     func confirmClearProfile() {
         confirmation = Confirmation(
-            title: "Clear personal info?",
-            message: "Your profile and questionnaire answers will be removed. Your prayers and reflections"
-                + " will stay in Journey. You’ll be asked to set up your profile again.",
-            action: "Clear"
+            title: tr("Clear personal info?"),
+            message: tr("Your profile and questionnaire answers will be removed.")
+                + tr(" Your prayers and reflections will stay in Journey.")
+                + tr(" You’ll be asked to set up your profile again."),
+            action: tr("Clear")
         ) {
             self.profile.clear()
             self.show(.onboarding(step: 0))

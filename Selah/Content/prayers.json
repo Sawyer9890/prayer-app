@@ -3,72 +3,27 @@
     {
       "id": "morning",
       "title": "Morning",
-      "subtitle": "Begin this day with God",
-      "lines": [
-        "Heavenly Father,",
-        "Help me meet this morning with an open heart.",
-        "Before I reach for the work of this day, let me remember that I am loved.",
-        "Give me patience when my plans change.",
-        "Help me see the person who needs a little more of my time.",
-        "May my first words to them be gentle.",
-        "In Jesus’ name, Amen."
-      ]
+      "subtitle": "Begin this day with God"
     },
     {
       "id": "midday",
       "title": "Midday",
-      "subtitle": "Pause in His presence",
-      "lines": [
-        "Heavenly Father,",
-        "In the middle of this busy day, help me slow down and notice who needs my care.",
-        "Thank You for the strength that brought me this far.",
-        "Where I have been impatient, help me begin again.",
-        "Give me a kind word for the next person I meet.",
-        "In Jesus’ name, Amen."
-      ]
+      "subtitle": "Pause in His presence"
     },
     {
       "id": "afternoon",
       "title": "Afternoon",
-      "subtitle": "Find strength for the afternoon",
-      "lines": [
-        "Heavenly Father,",
-        "Give me fresh strength and a gentle spirit for the hours ahead.",
-        "When my attention scatters, bring me back to one task at a time.",
-        "Let me work with care and know when to pause.",
-        "Thank You for being near even in these ordinary hours.",
-        "In Jesus’ name, Amen."
-      ]
+      "subtitle": "Find strength for the afternoon"
     },
     {
       "id": "evening",
       "title": "Evening",
-      "subtitle": "Give thanks for this day",
-      "lines": [
-        "Heavenly Father,",
-        "Thank You for being with me today.",
-        "Help me see where I received grace.",
-        "Let me remember one moment of kindness.",
-        "Give me courage to repair what I can and peace about the rest.",
-        "Bless the people whose paths crossed mine today.",
-        "In Jesus’ name, Amen."
-      ]
+      "subtitle": "Give thanks for this day"
     },
     {
       "id": "bedtime",
       "title": "Bedtime",
-      "subtitle": "Rest in His presence",
-      "lines": [
-        "Heavenly Father,",
-        "I leave the unfinished parts of my day with You.",
-        "You were with me in the moments I noticed and the ones I rushed through.",
-        "Thank You for the small kindnesses that carried me.",
-        "Forgive me for the words I wish I could take back.",
-        "Help me make them right tomorrow.",
-        "Tonight I leave what I cannot finish in Your hands.",
-        "Let my body rest and my thoughts grow quiet.",
-        "In Jesus’ name, Amen."
-      ]
+      "subtitle": "Rest in His presence"
     }
   ],
   "reflection": {
@@ -188,6 +143,8 @@
       "id": "emotions",
       "title": "Emotions",
       "free": false,
+      "keep": "offer",
+      "followUp": "How are you now?",
       "topics": [
         {
           "id": "anxiety",
@@ -291,6 +248,8 @@
       "id": "life-moments",
       "title": "Life Moments",
       "free": false,
+      "keep": "always",
+      "followUp": "What has happened since?",
       "topics": [
         {
           "id": "interview",
@@ -387,6 +346,8 @@
       "id": "for-others",
       "title": "For Others",
       "free": false,
+      "keep": "always",
+      "followUp": "What has happened since?",
       "topics": [
         {
           "id": "parents",
@@ -490,6 +451,8 @@
       "id": "special-days",
       "title": "Special Days",
       "free": false,
+      "keep": "always",
+      "followUp": "How was the day?",
       "topics": [
         {
           "id": "new-year",
@@ -593,6 +556,8 @@
       "id": "be-still",
       "title": "Be Still",
       "free": false,
+      "keep": "offer",
+      "followUp": "How are you now?",
       "topics": [
         {
           "id": "praise",

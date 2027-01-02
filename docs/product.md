@@ -10,6 +10,8 @@
 - 首发美国，先做英文，以基督新教为主（2027-01-01）
 - 界面和流程以 Selah demo 为准（2027-01-01）
 - 技术栈：SwiftUI，不用 Expo（2027-01-01）
+- Journey 分两种记录：日常祷告（Today、Everyday）只计数；重要祷告（Life Moments、For Others、Special Days）留纪念卡，可以写下为了什么事、后来怎么样；Emotions 和 Be Still 由用户在 Amen 后选择是否留卡（2027-01-02）
+- 增加简体中文版：默认跟随手机语言，也可以在设置里切换；经文用和合本（2027-01-02）
 
 ## 待定
 

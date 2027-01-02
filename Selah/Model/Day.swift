@@ -27,12 +27,21 @@ struct Day: Codable, Hashable {
         Day.calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? .now
     }
 
-    /// App text is English only, so dates are too, whatever the phone's region is.
+    /// Days since January 1, 2027. The same date has the same number in every time zone.
+    var number: Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let start = calendar.date(from: DateComponents(year: 2027, month: 1, day: 1))!
+        let end = calendar.date(from: DateComponents(year: year, month: month, day: day))!
+        return calendar.dateComponents([.day], from: start, to: end).day!
+    }
+
+    /// Takes the English pattern. `interface.zh-Hans.json` has the Chinese one.
     func formatted(_ pattern: String) -> String {
         let formatter = DateFormatter()
         formatter.calendar = Day.calendar
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = pattern
+        formatter.locale = AppLanguage.current.locale
+        formatter.dateFormat = tr(pattern)
         return formatter.string(from: date)
     }
 }

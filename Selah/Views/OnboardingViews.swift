@@ -10,7 +10,7 @@ struct WelcomeView: View {
             Spacer()
             Text(copy.title)
                 .font(.baskerville(metrics.h(5.25, 30...47)))
-                .tracking(-0.7)
+                .tightened(0.7)
             Text(copy.body)
                 .font(.georgia(metrics.h(2.1, 15...19)))
                 .lineHeight(1.5, size: metrics.h(2.1, 15...19))
@@ -52,19 +52,19 @@ struct QuestionView: View {
     private var hint: String {
         let copy = AppContent.copy.questionnaire
         guard let question else { return copy.profileHint }
-        return question.multiple ? "\(copy.multipleHint) \(copy.storageHint)" : copy.storageHint
+        return question.multiple ? copy.multipleHint + AppLanguage.current.sentenceSpace + copy.storageHint : copy.storageHint
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ZStack {
-                    Text("\(step) / \(total)").accessibilityLabel("Step \(step) of \(total)")
+                    Text("\(step) / \(total)").accessibilityLabel(tr("Step %1$@ of %2$@", step, total))
                     HStack {
                         Button { model.show(.onboarding(step: step - 1)) } label: {
                             Icon.chevron.view(width: 22, line: 1.6).frame(width: 42, height: 44)
                         }
-                        .accessibilityLabel("Previous")
+                        .accessibilityLabel(tr("Previous"))
                         Spacer()
                     }
                 }
@@ -75,9 +75,9 @@ struct QuestionView: View {
                 }
                 .frame(height: 4)
                 .accessibilityHidden(true)
-                Text(question?.title ?? AppContent.copy.questionnaire.profileTitle)
+                Text(question.map { tr($0.title) } ?? AppContent.copy.questionnaire.profileTitle)
                     .font(.georgia(35))
-                    .tracking(-1.4)
+                    .tightened(1.4)
                     .padding(.top, metrics.h(question == nil ? 3 : 6))
                     .accessibilityAddTraits(.isHeader)
                 Text(hint)
@@ -86,7 +86,7 @@ struct QuestionView: View {
                     .foregroundStyle(Color(0x746F72))
                     .padding(.top, 14)
                 answers.padding(.vertical, 24)
-                Button(step == total ? "Finish" : "Continue") {
+                Button(tr(step == total ? "Finish" : "Continue")) {
                     if step == total { model.finishOnboarding() } else { model.move(to: .onboarding(step: step + 1)) }
                 }
                 .buttonStyle(PillStyle(fillsWidth: true, disabledOpacity: 0.36))
@@ -107,7 +107,7 @@ struct QuestionView: View {
                     let isOn = model.profile.answers(for: question).contains(option)
                     Button { model.profile.toggle(option, for: question) } label: {
                         HStack {
-                            Text(option)
+                            Text(tr(option))
                             Spacer()
                             if isOn { Text("✓").accessibilityHidden(true) }
                         }
@@ -139,15 +139,15 @@ private struct ProfileFieldView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(field.title).font(.baskerville(21)).accessibilityAddTraits(.isHeader)
+            Text(tr(field.title)).font(.baskerville(21)).accessibilityAddTraits(.isHeader)
             if field.options == nil {
-                TextField("Country name", text: $typed)
+                TextField(tr("Country name"), text: $typed)
                     .textContentType(.countryName)
                     .submitLabel(.done)
                     .padding(13)
                     .background(Color(0xFFFAF6, 0.75), in: .rect(cornerRadius: 14))
                     .overlay { RoundedRectangle(cornerRadius: 14).stroke(Color(0x393957, 0.13)) }
-                    .accessibilityLabel("Country")
+                    .accessibilityLabel(tr("Country"))
                     .onChange(of: typed) { _, value in
                         if value.count > 60 { typed = String(value.prefix(60)) }
                         // Choosing "Prefer not to say" empties the field, which must not undo the choice.
@@ -172,7 +172,7 @@ private struct ProfileFieldView: View {
             model.profile.setDetail(option, for: field.id)
             typed = ""
         } label: {
-            Text(option)
+            Text(tr(option))
                 .font(.system(size: 14))
                 .foregroundStyle(isOn ? .white : Color.ink)
                 .padding(.horizontal, 13)
@@ -198,7 +198,7 @@ struct CompanionView: View {
             VStack(spacing: 0) {
                 Text(copy.title)
                     .font(.baskerville(metrics.h(4.4, 26...39)))
-                    .tracking(-1.4)
+                    .tightened(1.4)
                     .padding(.bottom, metrics.h(4))
                     .reveal(duration: 0.78)
                 ForEach(Array(copy.sections.enumerated()), id: \.offset) { index, section in

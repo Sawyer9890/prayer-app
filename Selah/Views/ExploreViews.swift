@@ -12,9 +12,9 @@ struct ExploreView: View {
             let height = (cards - gap * 5) / 6
             ScrollView {
                 VStack(spacing: 0) {
-                    Text("Prayers for every season")
+                    Text(tr("Prayers for every season"))
                         .font(.baskerville(metrics.w(7.2, 25...34)))
-                        .tracking(-0.6)
+                        .tightened(0.6)
                         .frame(height: header)
                         .accessibilityAddTraits(.isHeader)
                     VStack(spacing: gap) {
@@ -81,8 +81,8 @@ struct CategoryView: View {
                 Button { model.move(to: .explore) } label: {
                     Icon.chevron.view(width: 22, line: 1.6).frame(width: 42, height: 44)
                 }
-                .accessibilityLabel("Back to categories")
-                Text(category.title).font(.georgia(32)).tracking(-1.4).accessibilityAddTraits(.isHeader)
+                .accessibilityLabel(tr("Back to categories"))
+                Text(category.title).font(.georgia(32)).tightened(1.4).accessibilityAddTraits(.isHeader)
                 Spacer()
             }
             .frame(height: 78)
@@ -118,7 +118,14 @@ struct CategoryView: View {
                                 center: UnitPoint(x: 0.3, y: 0.12), startRadius: 0, endRadius: radius * 0.68))
                         }
                         .overlay {
-                            Circle().stroke(Color(0xFFE8D4, 0.36), lineWidth: 12).blur(radius: 8).clipShape(.circle)
+                            // A gradient, because blurring every bubble on every frame is slow.
+                            Circle().fill(RadialGradient(
+                                stops: [
+                                    .init(color: Color(0xFFE8D4, 0), location: 0.6),
+                                    .init(color: Color(0xFFE8D4, 0.1), location: 0.85),
+                                    .init(color: Color(0xFFE8D4, 0.3), location: 1),
+                                ],
+                                center: .center, startRadius: 0, endRadius: radius))
                         }
                         .overlay { Circle().stroke(.white.opacity(0.6)) }
                 }
@@ -237,9 +244,24 @@ private struct SilkBackground: View {
         (0x167770, 0x85D6B7, 0xFFF7B5), (0xC04475, 0xFFAB83, 0xFFF3A8), (0x404EAA, 0x96A8FF, 0xF0E5FF),
     ]
 
+    /// It is all blur, so it is drawn small and enlarged, which is far less work.
+    private static let reduction: CGFloat = 4
+
     var body: some View {
+        GeometryReader { proxy in
+            drawing
+                .frame(width: proxy.size.width / Self.reduction, height: proxy.size.height / Self.reduction)
+                .drawingGroup()
+                .scaleEffect(Self.reduction * 1.12)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+        .clipped()
+        .accessibilityHidden(true)
+    }
+
+    private var drawing: some View {
         let (deep, light, thread) = Self.palettes[index]
-        Canvas { context, size in
+        return Canvas { context, size in
             let sx = size.width / 400, sy = size.height / 112
             func fold(_ layer: GraphicsContext) {
                 for group in 0..<3 {
@@ -269,15 +291,11 @@ private struct SilkBackground: View {
                     startPoint: .zero, endPoint: CGPoint(x: size.width, y: size.height * 0.35)))
             var soft = context
             soft.opacity = 0.68
-            soft.addFilter(.blur(radius: 24))
+            soft.addFilter(.blur(radius: 24 / Self.reduction))
             soft.drawLayer { fold($0) }
             fold(context)
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(deep, 0.19)))
         }
-        .blur(radius: 12)
-        .scaleEffect(1.12)
-        .drawingGroup()
-        .clipped()
-        .accessibilityHidden(true)
+        .blur(radius: 12 / Self.reduction)
     }
 }

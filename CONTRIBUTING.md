@@ -49,4 +49,4 @@ git merge origin/main
 - 不直接推 `main`。
 - 不提交密钥，也不把密钥写进 App。App 里的内容任何人都能取出来，密钥只能放在后端。
 - 不提交真实用户的祷告内容，包括测试数据和截图。
-- App 界面文字用英文。
+- App 界面文字中英文都要有：代码里写英文并包上 `tr("…")`，中文加到 `Selah/Content/interface.zh-Hans.json`。

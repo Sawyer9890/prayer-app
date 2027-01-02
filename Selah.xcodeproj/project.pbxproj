@@ -214,7 +214,7 @@
 			buildConfigurationList = 5E1A40000000000000000065;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
-			knownRegions = (en, Base, );
+			knownRegions = (en, "zh-Hans", Base, );
 			mainGroup = 5E1A40000000000000000002;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;

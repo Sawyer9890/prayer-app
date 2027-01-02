@@ -48,15 +48,24 @@ final class PrayerReader: NSObject {
         synthesizer.delegate = self
     }
 
-    static var voices: [AVSpeechSynthesisVoice] {
+    /// Can take seconds the first time, so it must not run on the main thread.
+    nonisolated static func voices(for language: AppLanguage) -> [AVSpeechSynthesisVoice] {
         AVSpeechSynthesisVoice.speechVoices()
-            .filter { $0.language.hasPrefix("en") }
+            .filter { voice($0, speaks: language) }
             .sorted { ($0.name, $0.language) < ($1.name, $1.language) }
+    }
+
+    private nonisolated static func voice(_ voice: AVSpeechSynthesisVoice, speaks language: AppLanguage) -> Bool {
+        // Cantonese voices read the same text, but not in the Chinese most listeners expect.
+        voice.language.hasPrefix("en") ? language == .english
+            : language == .chinese && (voice.language.hasPrefix("zh-CN") || voice.language.hasPrefix("zh-TW"))
     }
 
     /// Time left for the listener to repeat a sentence.
     static func repeatPause(after sentence: String) -> Duration {
-        .milliseconds(max(2600, sentence.split(whereSeparator: \.isWhitespace).count * 510))
+        let length = AppLanguage.of(sentence) == .english
+            ? sentence.split(whereSeparator: \.isWhitespace).count * 510 : sentence.count * 300
+        return .milliseconds(max(2600, length))
     }
 
     func load(_ lines: [String]) {
@@ -67,7 +76,7 @@ final class PrayerReader: NSObject {
 
     func toggle() {
         if isReading {
-            stop(message: "Paused · resumes from this sentence")
+            stop(message: tr("Paused · resumes from this sentence"))
         } else {
             start()
         }
@@ -97,7 +106,7 @@ final class PrayerReader: NSObject {
         pause = Task {
             let isReady = await SpeechAudio.shared.activate()
             guard !Task.isCancelled else { return }
-            if isReady { speakNext() } else { stop(message: "Voice unavailable. Try another voice.") }
+            if isReady { speakNext() } else { stop(message: tr("Voice unavailable. Try another voice.")) }
         }
     }
 
@@ -108,20 +117,23 @@ final class PrayerReader: NSObject {
             stop()
             return
         }
-        let utterance = AVSpeechUtterance(string: lines[next])
-        utterance.voice = voiceID.flatMap(AVSpeechSynthesisVoice.init(identifier:))
-            ?? AVSpeechSynthesisVoice(language: "en-US")
+        let language = AppLanguage.of(lines[next])
+        // 祢, the "You" for God, sounds like 你, but voices can take it for the surname Mí.
+        let utterance = AVSpeechUtterance(string: lines[next].replacingOccurrences(of: "祢", with: "你"))
+        let chosen = voiceID.flatMap(AVSpeechSynthesisVoice.init(identifier:))
+        utterance.voice = chosen.flatMap { Self.voice($0, speaks: language) ? $0 : nil }
+            ?? AVSpeechSynthesisVoice(language: language.speech)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.86
         self.utterance = utterance
         current = next
-        status = mode == .listen ? "Listening" : "Listen, then repeat"
+        status = tr(mode == .listen ? "Listening" : "Listen, then repeat")
         synthesizer.speak(utterance)
     }
 
     private func finished(_ id: ObjectIdentifier) {
         guard isReading, let utterance, ObjectIdentifier(utterance) == id else { return }
         let repeats = mode == .repeatAfterMe
-        if repeats { status = "Your turn" }
+        if repeats { status = tr("Your turn") }
         let wait = repeats ? Self.repeatPause(after: lines[next]) : .milliseconds(320)
         pause = Task {
             try? await Task.sleep(for: wait)
@@ -143,7 +155,7 @@ extension PrayerReader: AVSpeechSynthesizerDelegate {
         let id = ObjectIdentifier(utterance)
         Task { @MainActor in
             guard self.isReading, let current = self.utterance, ObjectIdentifier(current) == id else { return }
-            self.stop(message: "Paused · resumes from this sentence")
+            self.stop(message: tr("Paused · resumes from this sentence"))
         }
     }
 }

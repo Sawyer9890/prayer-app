@@ -1,0 +1,3 @@
+/* iOS shows these when it asks for permission. */
+"NSMicrophoneUsageDescription" = "Selah 需要使用麦克风，让你可以用说话代替打字，记录每天的反思。";
+"NSSpeechRecognitionUsageDescription" = "Selah 会把你说出的反思转成文字。为此，你的语音可能会发送给 Apple。";

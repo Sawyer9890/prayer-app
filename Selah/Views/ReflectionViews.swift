@@ -20,20 +20,21 @@ struct ReflectView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
-                Text("What happened today?")
+                Text(tr("What happened today?"))
                     .font(.georgia(min(39, metrics.w(9.2))))
-                    .tracking(-1.4)
+                    .tightened(1.4)
                     .accessibilityAddTraits(.isHeader)
                 editor
                 Text(dictation.message ?? hint)
                     .font(.system(size: 13))
                     .foregroundStyle(Color(0x716452))
                     .multilineTextAlignment(.center)
-                Button("Turn today into a prayer", action: turn)
+                Button(tr("Turn today into a prayer"), action: turn)
                     .buttonStyle(PillStyle())
                     .disabled(isBlank || isGenerating)
             }
-            .padding(.vertical, 24)
+            .padding(.top, 24)
+            .padding(.bottom, isFocused ? 72 : 24)
             .frame(maxWidth: .infinity, minHeight: isFocused ? nil : metrics.h(76))
             .padding(.top, 52)
         }
@@ -48,7 +49,7 @@ struct ReflectView: View {
                 Button { isFocused = false } label: {
                     Image(systemName: "keyboard.chevron.compact.down")
                 }
-                .accessibilityLabel("Hide keyboard")
+                .accessibilityLabel(tr("Hide keyboard"))
             }
         }
         .onAppear(perform: open)
@@ -68,10 +69,10 @@ struct ReflectView: View {
             .scrollContentBackground(.hidden)
             .focused($isFocused)
             .disabled(dictation.isRecording)
-            .accessibilityLabel("Today’s reflection")
+            .accessibilityLabel(tr("Today’s reflection"))
             .overlay(alignment: .topLeading) {
                 if text.isEmpty {
-                    Text("Today, I…")
+                    Text(tr("Today, I…"))
                         .font(.georgia(19))
                         .foregroundStyle(Color(0x757575))
                         .padding(.horizontal, 5)
@@ -83,7 +84,8 @@ struct ReflectView: View {
             .padding(.horizontal, 13)
             .padding(.top, 10)
             .padding(.bottom, 58)
-            .frame(height: max(164, metrics.h(26)))
+            // Shorter while typing, so that the button stays clear of the bar above the keyboard.
+            .frame(height: max(164, metrics.h(isFocused ? 21 : 26)))
             .background(.white.opacity(0.6), in: .rect(cornerRadius: 20))
             .overlay { RoundedRectangle(cornerRadius: 20).stroke(Color(0xD9CCC0)) }
             .overlay(alignment: .bottomTrailing) { mic.padding(10) }
@@ -96,7 +98,7 @@ struct ReflectView: View {
                 .frame(width: 45, height: 45)
                 .background(dictation.isRecording ? Color(0xAE5051) : Color(0xEEE4D7), in: .circle)
         }
-        .accessibilityLabel(dictation.isRecording ? "Stop dictation" : "Start dictation")
+        .accessibilityLabel(tr(dictation.isRecording ? "Stop dictation" : "Start dictation"))
     }
 
     private func open() {
@@ -113,11 +115,11 @@ struct ReflectView: View {
         let result = model.journal.write(text, to: entryID, on: day)
         entryID = result.id
         if !result.saved {
-            hint = "Storage unavailable · this session only"
+            hint = tr("Storage unavailable · this session only")
         } else if entryID != nil {
-            hint = "Saved · One prayer per day. Generating locks this entry."
+            hint = tr("Saved · One prayer per day. Generating locks this entry.")
         } else {
-            hint = "Auto-saves in Journey on this device"
+            hint = tr("Auto-saves in Journey on this device")
         }
     }
 
@@ -131,7 +133,7 @@ struct ReflectView: View {
     private func toggleDictation() {
         if dictation.isRecording { return dictation.stop() }
         isFocused = false
-        let base = text.isEmpty ? "" : text + " "
+        let base = text.isEmpty ? "" : text + AppLanguage.current.sentenceSpace
         Task {
             await dictation.start { heard in text = String((base + heard).prefix(Self.limit)) }
         }
@@ -143,19 +145,20 @@ struct ReflectView: View {
         isFocused = false
         guard model.plus.isActive else {
             return model.move(to: .plus(
-                topic: "A prayer for your day", close: .reflect(), resume: .reflect(turnIntoPrayer: true)))
+                topic: tr("A prayer for your day"), close: .reflect(), resume: .reflect(turnIntoPrayer: true)))
         }
         guard let entryID, let entry = model.journal.entry(entryID) else { return }
         isGenerating = true
+        let language = AppLanguage.current
         let screen = model.routeID
         Task {
             defer { isGenerating = false }
-            guard let prayer = try? await model.generator.prayer(for: entry.note) else {
-                hint = "Your prayer couldn’t be created. Please try again."
+            guard let prayer = try? await model.generator.prayer(for: entry.note, in: language) else {
+                hint = tr("Your prayer couldn’t be created. Please try again.")
                 return
             }
-            guard model.journal.attach(prayer: prayer, to: entryID), let saved = model.journal.entry(entryID) else {
-                hint = "Storage unavailable. Please try again."
+            guard model.journal.attach(prayer: prayer, in: language, to: entryID), let saved = model.journal.entry(entryID) else {
+                hint = tr("Storage unavailable. Please try again.")
                 return
             }
             // The prayer is saved either way, but don't pull the user back if they moved on.
@@ -177,13 +180,14 @@ struct SavedReflectionView: View {
             VStack(alignment: .leading, spacing: 0) {
                 BackButton { model.move(to: back) }
                 if let entry = model.journal.entry(id), let prayer = entry.prayer {
+                    let language = entry.language ?? .english
                     VStack(alignment: .leading, spacing: 0) {
                         Text(entry.day.formatted("yyyy-M-d")).font(.system(size: 12)).tracking(2)
-                        heading("Your day")
+                        heading(tr("Your day"))
                         passage(entry.note)
-                        heading("Your prayer")
-                        passage("\(PrayerText.opening)\n\(prayer)\n\(PrayerText.closing)")
-                        Button(model.plus.isActive ? "Listen or pray again" : "Pray again") {
+                        heading(tr("Your prayer"))
+                        passage("\(PrayerText.opening(in: language))\n\(prayer)\n\(PrayerText.closing(in: language))")
+                        Button(tr(model.plus.isActive ? "Listen or pray again" : "Pray again")) {
                             let here = Route.savedReflection(id, back: back)
                             model.move(to: .prayer(PrayerRequest(reflection: entry), back: here))
                         }
@@ -203,7 +207,7 @@ struct SavedReflectionView: View {
     }
 
     private func heading(_ text: String) -> some View {
-        Text(text).font(.georgia(26)).tracking(-0.6).padding(.top, 24).accessibilityAddTraits(.isHeader)
+        Text(text).font(.georgia(26)).tightened(0.6).padding(.top, 24).accessibilityAddTraits(.isHeader)
     }
 
     private func passage(_ text: String) -> some View {
@@ -217,8 +221,8 @@ struct ReflectionLockedView: View {
 
     var body: some View {
         VStack(spacing: 22) {
-            Text("Today’s reflection was deleted.").font(.georgia(26)).tracking(-0.6)
-            Text("Your next reflection opens tomorrow.")
+            Text(tr("Today’s reflection was deleted.")).font(.georgia(26)).tightened(0.6)
+            Text(tr("Your next reflection opens tomorrow."))
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

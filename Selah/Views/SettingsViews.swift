@@ -15,8 +15,8 @@ private struct SettingsPage<Content: View>: View {
                     Button { model.show(back) } label: {
                         Icon.chevron.view(width: 22, line: 1.6).frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel("Back to \(backName)")
-                    Text(title).font(.georgia(28)).tracking(-0.6).accessibilityAddTraits(.isHeader)
+                    .accessibilityLabel(tr("Back to %@", backName))
+                    Text(title).font(.georgia(28)).tightened(0.6).accessibilityAddTraits(.isHeader)
                 }
                 .padding(.leading, -12)
                 .padding(.top, metrics.h(1.8))
@@ -72,9 +72,16 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        SettingsPage(title: "Settings", back: .journey(), backName: "Journey") {
+        SettingsPage(title: tr("Settings"), back: .journey(), backName: tr("Journey")) {
             SettingsGroup {
-                Button { model.show(.personal) } label: { SettingsRow(title: "Personal info") { RowArrow() } }
+                Button { model.show(.personal) } label: { SettingsRow(title: tr("Personal info")) { RowArrow() } }
+                SettingsDivider()
+                Button { model.show(.language) } label: {
+                    SettingsRow(title: tr("Language")) {
+                        Text(model.language.name).font(.system(size: 13))
+                        RowArrow()
+                    }
+                }
                 SettingsDivider()
                 Button {
                     if model.plus.isActive {
@@ -83,19 +90,19 @@ struct SettingsView: View {
                         model.show(.plus(topic: "Selah Plus", close: .settings, resume: .settings))
                     }
                 } label: {
-                    SettingsRow(title: model.plus.isActive ? "End Plus" : "Explore Selah Plus") { RowArrow() }
+                    SettingsRow(title: tr(model.plus.isActive ? "End Plus" : "Explore Selah Plus")) { RowArrow() }
                 }
                 SettingsDivider()
                 Link(destination: URL(string: "https://discord.gg/cyf5ZQQpmV")!) {
-                    SettingsRow(title: "Discord Group") { Text("↗").accessibilityHidden(true) }
+                    SettingsRow(title: tr("Discord Group")) { Text("↗").accessibilityHidden(true) }
                 }
             }
             SettingsGroup {
-                Disclosure(title: "About Selah") { paragraph(AppContent.copy.settings.about) }
+                Disclosure(title: tr("About Selah")) { paragraph(AppContent.copy.settings.about) }
                 SettingsDivider()
-                Disclosure(title: "Privacy & data") {
+                Disclosure(title: tr("Privacy & data")) {
                     paragraph(AppContent.copy.settings.privacy)
-                    Button("Clear profile & answers") { model.confirmClearProfile() }
+                    Button(tr("Clear profile & answers")) { model.confirmClearProfile() }
                         .foregroundStyle(Color(0x973F30))
                         .padding(.bottom, 20)
                 }
@@ -126,18 +133,46 @@ private struct Disclosure<Content: View>: View {
     }
 }
 
+struct LanguageView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        SettingsPage(title: tr("Language"), back: .settings, backName: tr("Settings")) {
+            SettingsGroup {
+                row(nil, tr("Same as iPhone"))
+                ForEach(AppLanguage.allCases, id: \.self) { language in
+                    SettingsDivider()
+                    row(language, language.name)
+                }
+            }
+            Text(tr("Saved prayers and notes stay in the language they were written in."))
+                .lineHeight(1.55, size: 15, natural: 1.2)
+                .foregroundStyle(Color(0x705F50))
+        }
+    }
+
+    private func row(_ choice: AppLanguage?, _ title: String) -> some View {
+        let isOn = AppLanguage.chosen == choice
+        return Button { model.choose(choice) } label: {
+            SettingsRow(title: title) { if isOn { Text("✓").font(.system(size: 20)).accessibilityHidden(true) } }
+        }
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityIdentifier("language.\(choice?.rawValue ?? "phone")")
+    }
+}
+
 struct PersonalInfoView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        SettingsPage(title: "Personal info", back: .settings, backName: "Settings") {
+        SettingsPage(title: tr("Personal info"), back: .settings, backName: tr("Settings")) {
             SettingsGroup {
                 ForEach(Array(AppContent.questionnaire.profile.enumerated()), id: \.element.id) { index, field in
                     if index > 0 { SettingsDivider() }
                     Button { model.show(.editDetail(index)) } label: {
-                        SettingsRow(title: field.title) {
+                        SettingsRow(title: tr(field.title)) {
                             let value = model.profile.detail(field.id)
-                            Text(value.isEmpty ? "Not set" : value)
+                            Text(tr(value.isEmpty ? "Not set" : value))
                                 .font(.system(size: 13))
                                 .multilineTextAlignment(.trailing)
                             RowArrow()
@@ -145,7 +180,7 @@ struct PersonalInfoView: View {
                     }
                 }
             }
-            Text("Changes are saved on this device.").foregroundStyle(Color(0x705F50))
+            Text(tr("Changes are saved on this device.")).foregroundStyle(Color(0x705F50))
         }
     }
 }
@@ -156,34 +191,40 @@ struct EditDetailView: View {
     @State private var text = ""
 
     var body: some View {
-        SettingsPage(title: field.title, back: .personal, backName: "Personal info") {
+        SettingsPage(title: tr(field.title), back: .personal, backName: tr("Personal info")) {
             SettingsGroup {
                 if let options = field.options {
                     ForEach(Array(options.enumerated()), id: \.element) { index, option in
                         if index > 0 { SettingsDivider() }
                         let isOn = model.profile.detail(field.id) == option
                         Button { save(option) } label: {
-                            SettingsRow(title: option) { if isOn { Text("✓").font(.system(size: 20)) } }
+                            SettingsRow(title: tr(option)) { if isOn { Text("✓").font(.system(size: 20)) } }
                         }
                         .accessibilityAddTraits(isOn ? .isSelected : [])
                     }
                 } else {
-                    TextField("Country name", text: $text)
+                    TextField(tr("Country name"), text: $text)
                         .font(.system(size: 16))
                         .textContentType(.countryName)
                         .submitLabel(.done)
-                        .onSubmit { save(text) }
+                        .onSubmit { saveCountry() }
                         .onChange(of: text) { _, value in
                             if value.count > 60 { text = String(value.prefix(60)) }
                         }
                         .frame(minHeight: 60)
-                        .accessibilityLabel("Country")
+                        .accessibilityLabel(tr("Country"))
                     SettingsDivider()
-                    Button { save(text) } label: { SettingsRow(title: "Save") {} }
+                    Button { saveCountry() } label: { SettingsRow(title: tr("Save")) {} }
                 }
             }
         }
-        .onAppear { text = model.profile.detail(field.id) }
+        .onAppear { text = tr(model.profile.detail(field.id)) }
+    }
+
+    /// An unchanged "Prefer not to say" is saved in English, like every other answer.
+    private func saveCountry() {
+        let declined = "Prefer not to say"
+        save(text == tr(declined) ? declined : text)
     }
 
     private func save(_ value: String) {

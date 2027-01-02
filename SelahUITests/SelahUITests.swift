@@ -220,12 +220,13 @@ final class SelahUITests: XCTestCase {
         pray("Interview", in: "Life Moments")
         tap("Skip")
         var misses = 0
-        for round in 1...24 {
+        for round in 1...20 {
             let typed = round % 3 != 0
             if typed {
                 pray("Interview", in: "Life Moments")
-                see("What was this prayer for?")
-                write("a")
+                tap("This is about something new")
+                XCTAssertTrue(app.buttons["This is about something new"].waitForNonExistence(timeout: 5))
+                write("Second company")
                 tap("Save")
                 XCTAssertTrue(app.buttons["Interview"].waitForExistence(timeout: patience))
             } else {

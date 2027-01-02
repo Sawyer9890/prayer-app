@@ -32,7 +32,7 @@ jobs:
       fail-fast: false
       matrix:
         # The "full-test" label runs everything five times on the same code.
-        round: ${{ fromJSON(contains(github.event.pull_request.labels.*.name, 'full-test') && '[1,2,3,4,5]' || '[1]') }}
+        round: ${{ fromJSON(contains(github.event.pull_request.labels.*.name, 'full-test') && '[1,2,3,4,5]' || '[1,2]') }}
     steps:
       - uses: actions/checkout@v7
       - name: Pick a simulator
@@ -50,11 +50,17 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p samples
+          if [ ${{ matrix.round }} = 2 ]; then
+            xcodebuild build-for-testing -project Selah.xcodeproj -scheme Selah -destination "id=$SIMULATOR" -quiet
+            xcrun simctl bootstatus "$SIMULATOR" -b
+            xcrun simctl launch "$SIMULATOR" com.apple.Preferences
+            sleep 150
+          fi
           (while sleep 3; do
             pid=$(pgrep -x Selah | head -1) || continue
             at=$(date +%H%M%S)
-            top -l 1 -n 8 -o cpu -stats pid,command,cpu > samples/$at-top.txt
-            sample "$pid" 1 20 -file samples/$at.txt >/dev/null 2>&1
+            top -l 1 -n 12 -o cpu -stats pid,command,cpu > samples/$at-top.txt || true
+            sudo sample "$pid" 1 20 > samples/$at.txt 2>&1 || true
           done) &
           sampler=$!
           xcodebuild test -project Selah.xcodeproj -scheme Selah \

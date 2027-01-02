@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: python3 scripts/check_daily.py https://sawyer9890.github.io/prayer-app/daily.json
       - run: mkdir site && cp Selah/Content/daily.json site/
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
           path: site
@@ -43,4 +43,4 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}daily.json
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4

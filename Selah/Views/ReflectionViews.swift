@@ -33,7 +33,8 @@ struct ReflectView: View {
                     .buttonStyle(PillStyle())
                     .disabled(isBlank || isGenerating)
             }
-            .padding(.vertical, 24)
+            .padding(.top, 24)
+            .padding(.bottom, isFocused ? 72 : 24)
             .frame(maxWidth: .infinity, minHeight: isFocused ? nil : metrics.h(76))
             .padding(.top, 52)
         }
@@ -83,7 +84,8 @@ struct ReflectView: View {
             .padding(.horizontal, 13)
             .padding(.top, 10)
             .padding(.bottom, 58)
-            .frame(height: max(164, metrics.h(26)))
+            // Shorter while typing, so that the button stays clear of the bar above the keyboard.
+            .frame(height: max(164, metrics.h(isFocused ? 21 : 26)))
             .background(.white.opacity(0.6), in: .rect(cornerRadius: 20))
             .overlay { RoundedRectangle(cornerRadius: 20).stroke(Color(0xD9CCC0)) }
             .overlay(alignment: .bottomTrailing) { mic.padding(10) }

@@ -249,7 +249,8 @@ private struct WritingPage: View {
                 link(skip, onSkip)
             }
             .multilineTextAlignment(.center)
-            .padding(.vertical, 24)
+            .padding(.top, 24)
+            .padding(.bottom, isFocused ? 72 : 24)
             .frame(maxWidth: .infinity, minHeight: isFocused ? nil : metrics.h(88))
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -303,7 +304,8 @@ private struct WritingPage: View {
             }
             .padding(.horizontal, 13)
             .padding(.vertical, 10)
-            .frame(height: max(132, metrics.h(limit > Moment.aboutLimit ? 26 : 17)))
+            // The bar above the keyboard takes taps across its whole width, so the button must stay clear of it.
+            .frame(height: isFocused ? metrics.h(15, 110...132) : max(132, metrics.h(limit > Moment.aboutLimit ? 26 : 17)))
             .background(.white.opacity(0.6), in: .rect(cornerRadius: 20))
             .overlay { RoundedRectangle(cornerRadius: 20).stroke(Color(0xD9CCC0)) }
     }

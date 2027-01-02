@@ -27,17 +27,8 @@ struct PrayerLibrary: Decodable {
     }
 
     let today: [Stop]
-    /// One set of prayers per day, keyed by stop. The sets repeat from the start when they run out.
-    let daily: [[String: [String]]]
     let reflection: Reflection
     let categories: [PrayerCategory]
-
-    /// The prayers for a date. They depend on nothing else, so everyone gets the same ones that day.
-    func prayers(on day: Day) -> [Prayer] {
-        let count = daily.count
-        let set = daily[(day.number % count + count) % count]
-        return today.map { Prayer(id: $0.id, title: $0.title, lines: set[$0.id] ?? []) }
-    }
 }
 
 struct Questionnaire: Decodable {
@@ -89,6 +80,7 @@ struct Copy: Decodable {
 /// Everything the app says, loaded once from the JSON files in `Selah/Content`.
 enum AppContent {
     static let library: PrayerLibrary = load("prayers")
+    static let daily: DailyContent = load("daily")
     static let questionnaire: Questionnaire = load("questions")
     static let copy: Copy = load("copy")
 

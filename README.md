@@ -22,10 +22,15 @@ Selah/Design/     颜色、字体、图标
 Selah/Views/      页面
 SelahTests/       规则测试
 SelahUITests/     从头到尾点一遍 App，并截图
+scripts/          检查每日祷告词的脚本
 docs/             产品文档
 ```
 
 新建的文件放进对应文件夹即可，Xcode 会自动加入项目。
+
+## 每日祷告词
+
+Today 的祷告词按日期轮换，App 每天检查一次有没有新内容，更新不用重新上架。做法见 [docs/daily-prayers.md](docs/daily-prayers.md)。
 
 ## 还没接的部分
 

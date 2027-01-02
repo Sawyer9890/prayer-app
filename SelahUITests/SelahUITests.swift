@@ -5,7 +5,7 @@ import XCTest
 final class SelahUITests: XCTestCase {
     private var app: XCUIApplication!
     /// How long a screen may take to appear. Shared build machines can be several times slower than a phone.
-    private let patience: TimeInterval = 90
+    private let patience: TimeInterval = 30
     /// The tests find buttons by their English names, whatever the simulator's language is.
     private let english = ["-AppleLanguages", "(en)"]
 

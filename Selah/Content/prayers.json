@@ -188,6 +188,8 @@
       "id": "emotions",
       "title": "Emotions",
       "free": false,
+      "keep": "offer",
+      "followUp": "How are you now?",
       "topics": [
         {
           "id": "anxiety",
@@ -291,6 +293,8 @@
       "id": "life-moments",
       "title": "Life Moments",
       "free": false,
+      "keep": "always",
+      "followUp": "What has happened since?",
       "topics": [
         {
           "id": "interview",
@@ -387,6 +391,8 @@
       "id": "for-others",
       "title": "For Others",
       "free": false,
+      "keep": "always",
+      "followUp": "What has happened since?",
       "topics": [
         {
           "id": "parents",
@@ -490,6 +496,8 @@
       "id": "special-days",
       "title": "Special Days",
       "free": false,
+      "keep": "always",
+      "followUp": "How was the day?",
       "topics": [
         {
           "id": "new-year",
@@ -593,6 +601,8 @@
       "id": "be-still",
       "title": "Be Still",
       "free": false,
+      "keep": "offer",
+      "followUp": "How are you now?",
       "topics": [
         {
           "id": "praise",

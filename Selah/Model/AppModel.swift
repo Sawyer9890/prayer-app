@@ -6,10 +6,26 @@ struct PrayerRequest: Equatable {
     let lines: [String]
     /// Set when the prayer was made from a reflection.
     var reflection: UUID?
+    /// Set when the prayer was chosen in Explore.
+    var topic: Topic?
+    /// Set when a prayer kept in Journey is prayed again.
+    var moment: UUID?
 
-    init(_ prayer: Prayer) {
+    struct Topic: Equatable {
+        let prayer: Prayer
+        let category: PrayerCategory
+    }
+
+    init(_ prayer: Prayer, in category: PrayerCategory? = nil) {
         title = prayer.title
         lines = prayer.lines
+        topic = category.map { Topic(prayer: prayer, category: $0) }
+    }
+
+    init(_ moment: Moment) {
+        title = moment.title
+        lines = moment.lines
+        self.moment = moment.id
     }
 
     init(reflection entry: JournalEntry) {
@@ -32,6 +48,10 @@ indirect enum Route: Equatable {
     case savedReflection(UUID, back: Route)
     /// Today's reflection was prayed and then deleted, so the next one opens tomorrow.
     case reflectionLocked
+    /// Follows the Amen of a prayer that can be kept. `id` is `nil` until the user chooses to keep it.
+    case keepMoment(PrayerRequest.Topic, id: UUID?, next: Route)
+    case moment(UUID, back: Route)
+    case editMoment(UUID, MomentPart, back: Route)
     case journey(day: Day? = nil, bloom: Bool = false)
     case settings
     case personal
@@ -51,7 +71,8 @@ indirect enum Route: Equatable {
         case .today, .reflect: .today
         case .explore, .category: .explore
         case .journey, .settings, .personal, .editDetail: .journey
-        case .onboarding, .companion, .prayer, .savedReflection, .reflectionLocked, .plus: nil
+        case .onboarding, .companion, .prayer, .savedReflection, .reflectionLocked, .keepMoment, .moment, .editMoment,
+            .plus: nil
         }
     }
 
@@ -128,9 +149,9 @@ final class AppModel {
 
     func openPrayer(_ prayer: Prayer, in category: Int) {
         let back = Route.category(category)
-        let next = Route.prayer(PrayerRequest(prayer), back: back)
-        let isFree = AppContent.library.categories[category].free
-        move(to: isFree || plus.isActive ? next : .plus(topic: prayer.title, close: back, resume: next))
+        let chosen = AppContent.library.categories[category]
+        let next = Route.prayer(PrayerRequest(prayer, in: chosen), back: back)
+        move(to: chosen.free || plus.isActive ? next : .plus(topic: prayer.title, close: back, resume: next))
     }
 
     /// "What happened today?" opens today's saved prayer once there is one.
@@ -149,13 +170,22 @@ final class AppModel {
         reader.stop()
         let first = journal.amen(title: request.title, reflection: request.reflection)
         month = Month()
-        if first {
-            bless(then: .journey(bloom: true))
+        let next: Route = if first {
+            .journey(bloom: true)
         } else if request.reflection != nil {
-            bless(then: .reflectionStop)
+            .reflectionStop
         } else {
-            bless(then: back)
+            back
         }
+        if let id = request.moment { journal.prayAgain(id) }
+        bless(then: keepMoment(request.topic, next: next) ?? next)
+    }
+
+    /// Everyday prayers are only counted. The others get a card in Journey, or the offer of one.
+    private func keepMoment(_ topic: PrayerRequest.Topic?, next: Route) -> Route? {
+        guard let topic, let keep = topic.category.keep else { return nil }
+        let id = keep == .always ? journal.keepOrContinue(topic.prayer, in: topic.category.id) : nil
+        return .keepMoment(topic, id: id, next: next)
     }
 
     private func bless(then next: Route) {
@@ -188,6 +218,18 @@ final class AppModel {
             message: message, action: "Delete"
         ) {
             self.journal.deleteReflection(entry.id)
+            self.show(next)
+        }
+    }
+
+    func confirmDelete(_ moment: Moment, then next: Route) {
+        confirmation = Confirmation(
+            title: "Delete this card?",
+            message: "Your “\(moment.title)” card from \(moment.firstDay.formatted("MMMM d, yyyy")) and everything"
+                + " you wrote on it will be permanently removed from this device. Your prayer count won’t change.",
+            action: "Delete"
+        ) {
+            self.journal.deleteMoment(moment.id)
             self.show(next)
         }
     }

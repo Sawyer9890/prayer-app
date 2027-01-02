@@ -8,9 +8,19 @@ struct Prayer: Decodable, Identifiable, Hashable {
 }
 
 struct PrayerCategory: Decodable, Identifiable, Hashable {
+    enum Keep: String, Decodable {
+        case always
+        /// Asks after the Amen.
+        case offer
+    }
+
     let id: String
     let title: String
     let free: Bool
+    /// Whether its prayers get a card in Journey. `nil` means they are only counted.
+    let keep: Keep?
+    /// What the card asks a few days later.
+    let followUp: String?
     let topics: [Prayer]
 }
 

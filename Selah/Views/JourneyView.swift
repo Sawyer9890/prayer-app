@@ -29,6 +29,10 @@ struct JourneyView: View {
                 .shadow(color: Color(0x514035, 0.04), radius: 10, y: 6)
                 .padding(.top, 6)
                 .padding(.bottom, 22)
+                if day != nil {
+                    textButton("Show all this month") { model.show(.journey()) }
+                }
+                moments
                 Text("Daily reflections")
                     .font(.baskerville(27)).tracking(-0.6).accessibilityAddTraits(.isHeader)
                 reflections
@@ -128,11 +132,28 @@ struct JourneyView: View {
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder private var moments: some View {
+        let found = model.journal.moments(in: month, on: day)
+        if day == nil || !found.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Prayers to remember")
+                    .font(.baskerville(27)).tracking(-0.6).accessibilityAddTraits(.isHeader)
+                let summary = day == nil ? month.summary(of: model.journal.moments) : nil
+                if summary != nil || found.isEmpty {
+                    Text(summary ?? "Prayers for life’s important moments will be kept here.")
+                        .font(.system(size: 14))
+                        .lineHeight(1.6, size: 14, natural: 1.2)
+                        .foregroundStyle(Color(0x746F72))
+                        .padding(.top, 14)
+                }
+                ForEach(found) { MomentRow(moment: $0, back: .journey(day: day)) }
+            }
+            .padding(.bottom, 30)
+        }
+    }
+
     @ViewBuilder private var reflections: some View {
         let found = model.journal.reflections(in: month, on: day)
-        if day != nil {
-            textButton("Show all this month") { model.show(.journey()) }
-        }
         if found.isEmpty {
             Text(day == nil
                 ? "Your notes from “What happened today?” will appear here."

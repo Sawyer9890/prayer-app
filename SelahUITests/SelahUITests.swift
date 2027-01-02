@@ -164,4 +164,146 @@ final class SelahUITests: XCTestCase {
         tap("Journey")
         XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: 8))
     }
+
+    private func finishOnboarding() {
+        tap("Get started")
+        for answer in ["Church", "Once a day", "At home", "Finding the words"] {
+            tap(answer)
+            tap("Continue")
+        }
+        see("A little about you")
+        for field in ["gender", "age", "faith", "country"] { tap("\(field).Prefer not to say") }
+        tap("Finish")
+        XCTAssertTrue(app.buttons["Begin praying"].waitForExistence(timeout: 12))
+        Thread.sleep(forTimeInterval: 3.5)
+        tap("Begin praying")
+        XCTAssertTrue(app.buttons["Explore"].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1)
+    }
+
+    private func card(_ text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    private func write(_ text: String) {
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 0.6)
+        editor.tap()
+        editor.typeText(text)
+    }
+
+    /// Opens a topic in Explore and prays it.
+    private func pray(_ topic: String, in category: String) {
+        tap("Explore")
+        see("Prayers for every season")
+        tap(category)
+        XCTAssertTrue(app.buttons[topic].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1)
+        tap(topic)
+        let plus = app.buttons["Get yearly Plus"]
+        if !app.buttons["Amen"].waitForExistence(timeout: 4), plus.exists { plus.tap() }
+        tap("Amen")
+    }
+
+    func testImportantPrayers() {
+        finishOnboarding()
+
+        // An important prayer is kept, with a note
+        pray("Interview", in: "Life Moments")
+        see("What was this prayer for?")
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        Thread.sleep(forTimeInterval: 1)
+        shot("21-keep-prayer")
+        write("Interview on Thursday at ten")
+        tap("Save")
+        XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: 8))
+        XCTAssertTrue(card("Interview on Thursday at ten").waitForExistence(timeout: 8))
+        XCTAssertFalse(card("What has happened since?").exists)
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
+        shot("22-journey-card")
+
+        // An everyday prayer is only counted
+        pray("Before meals", in: "Everyday")
+        XCTAssertTrue(app.buttons["Before meals"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["Skip"].exists)
+
+        // Emotions ask first
+        pray("Gratitude", in: "Emotions")
+        see("Keep this prayer?")
+        Thread.sleep(forTimeInterval: 1)
+        shot("23-keep-offer")
+        tap("Not now")
+        pray("Hope", in: "Emotions")
+        see("Keep this prayer?")
+        tap("Keep in Journey")
+        XCTAssertTrue(app.buttons["Hope"].waitForExistence(timeout: 8))
+
+        // The same topic continues its card, unless it is about something new
+        pray("Interview", in: "Life Moments")
+        XCTAssertTrue(app.buttons["This is about something new"].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1)
+        shot("24-continue-card")
+        tap("This is about something new")
+        XCTAssertTrue(app.buttons["This is about something new"].waitForNonExistence(timeout: 5))
+        write("Second company")
+        tap("Save")
+        XCTAssertTrue(app.buttons["Interview"].waitForExistence(timeout: 8))
+        tap("Journey")
+        for text in ["Interview on Thursday at ten", "Second company", "Hope"] {
+            XCTAssertTrue(card(text).waitForExistence(timeout: 8), text)
+        }
+        XCTAssertFalse(card("Gratitude").exists)
+        XCTAssertFalse(card("Before meals").exists)
+        let summary = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS 'you brought 3 important moments to God.'")).firstMatch
+        XCTAssertTrue(summary.exists)
+        XCTAssertTrue(app.staticTexts["5"].exists || app.otherElements["5, Prayers"].exists, "All five prayers count")
+
+        // A few days later the card asks what happened
+        app.terminate()
+        app.launchArguments = ["-ageMoments"]
+        app.launch()
+        tap("Journey")
+        XCTAssertTrue(card("What has happened since?").waitForExistence(timeout: 8))
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
+        shot("25-journey-question")
+        card("Interview on Thursday at ten").tap()
+        XCTAssertTrue(app.buttons["Write it down"].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1)
+        shot("26-card")
+        tap("Write it down")
+        write("They called back. I start in February.")
+        shot("27-write-outcome")
+        tap("Save")
+        see("They called back. I start in February.")
+
+        // Praying it again returns to the card, which keeps count
+        tap("Pray again")
+        tap("Amen")
+        XCTAssertTrue(app.buttons["Pray again"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH 'Prayed 2 times'")).firstMatch.exists)
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
+        shot("28-card-outcome")
+
+        // Everything is still there after a restart, and a card can be deleted
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+        tap("Journey")
+        XCTAssertTrue(card("They called back. I start in February.").waitForExistence(timeout: 8))
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
+        shot("29-journey-outcome")
+        card("Second company").tap()
+        tap("Delete this card")
+        see("Delete this card?")
+        tap("Delete")
+        XCTAssertTrue(card("Second company").waitForNonExistence(timeout: 5))
+        XCTAssertTrue(card("They called back. I start in February.").waitForExistence(timeout: 8))
+    }
 }

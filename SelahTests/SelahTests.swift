@@ -101,6 +101,137 @@ final class SelahTests: XCTestCase {
         XCTAssertTrue(journal.usedReflectionPrayer(on: today))
     }
 
+    // MARK: Important prayers
+
+    private func topic(_ id: String) throws -> (prayer: Prayer, category: PrayerCategory) {
+        let category = try XCTUnwrap(
+            AppContent.library.categories.first { $0.topics.contains { $0.id == id } }, "No topic \(id)")
+        return (category.topics.first { $0.id == id }!, category)
+    }
+
+    private func day(_ offset: Int) -> Day { Day(today.date.addingTimeInterval(Double(offset) * 86_400)) }
+
+    func testOnlyImportantCategoriesAreKept() {
+        XCTAssertEqual(AppContent.library.categories.map(\.keep), [nil, .offer, .always, .always, .always, .offer])
+        for category in AppContent.library.categories where category.keep != nil {
+            XCTAssertNotNil(category.followUp, category.title)
+        }
+    }
+
+    func testEntriesFromEarlierVersionsStillLoad() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let old = #"[{"id":"6F1B2C52-3B0B-4B0B-9E5B-0D7C5E0A1B11","day":{"year":2027,"month":1,"day":1},"#
+            + #""title":"Interview","note":"","pending":false,"generated":false}]"#
+        try Data(old.utf8).write(to: folder.appending(path: "journal.json"))
+        let journal = journal()
+        XCTAssertEqual(journal.prayers(in: Month(today)).map(\.title), ["Interview"])
+        XCTAssertTrue(journal.moments.isEmpty)
+    }
+
+    func testMomentSurvivesARestartWithEverythingWritten() throws {
+        let (prayer, category) = try topic("interview")
+        let first = journal()
+        let id = first.keepOrContinue(prayer, in: category.id, on: today)
+        XCTAssertTrue(first.setAbout("Thursday", of: id))
+        XCTAssertTrue(first.setOutcome("I got the job.", of: id, on: day(4)))
+        XCTAssertTrue(first.setOutcome("I got the job!", of: id, on: day(6)))
+        let saved = try XCTUnwrap(journal().moment(id))
+        XCTAssertEqual(saved.lines, prayer.lines)
+        XCTAssertEqual(saved.about, "Thursday")
+        XCTAssertEqual(saved.outcome, "I got the job!")
+        XCTAssertEqual(saved.outcomeDay, day(4))
+    }
+
+    func testTheSameTopicContinuesItsCardUntilTheOutcomeIsWritten() throws {
+        let (prayer, category) = try topic("surgery")
+        let other = try topic("interview")
+        let journal = journal()
+        let id = journal.keepOrContinue(prayer, in: category.id, on: today)
+        XCTAssertEqual(journal.keepOrContinue(prayer, in: category.id, on: day(2)), id)
+        XCTAssertNotEqual(journal.keepOrContinue(other.prayer, in: other.category.id, on: day(2)), id)
+        XCTAssertEqual(journal.moment(id)?.days, [today, day(2)])
+        XCTAssertNotEqual(journal.keepOrContinue(prayer, in: category.id, on: day(33)), id)
+        XCTAssertTrue(journal.setOutcome("Home again", of: id, on: day(33)))
+        XCTAssertEqual(journal.moments.count, 3)
+    }
+
+    func testAPrayerAboutSomethingNewGetsItsOwnCard() throws {
+        let (prayer, category) = try topic("interview")
+        let journal = journal()
+        let id = journal.keepOrContinue(prayer, in: category.id, on: today)
+        XCTAssertEqual(journal.separateLastPrayer(of: id), id)
+        _ = journal.setAbout("First company", of: id)
+        _ = journal.keepOrContinue(prayer, in: category.id, on: day(1))
+        let new = journal.separateLastPrayer(of: id)
+        XCTAssertEqual(journal.moment(id)?.days, [today])
+        XCTAssertEqual(journal.moment(new)?.days, [day(1)])
+        XCTAssertEqual(journal.moment(new)?.about, "")
+    }
+
+    func testTheCardAsksWhatHappenedAfterAFewDays() throws {
+        let (prayer, category) = try topic("interview")
+        let journal = journal()
+        let id = journal.keepOrContinue(prayer, in: category.id, on: today)
+        func asks(_ offset: Int) -> Bool { journal.moment(id)!.asksForOutcome(on: day(offset)) }
+        XCTAssertEqual([0, 2, 3, 30, 31].map(asks), [false, false, true, true, false])
+        journal.prayAgain(id, on: day(3))
+        XCTAssertEqual([3, 5, 6].map(asks), [false, false, true])
+        _ = journal.setOutcome("It went well", of: id, on: day(6))
+        XCTAssertFalse(asks(6))
+        _ = journal.setOutcome("", of: id, on: day(7))
+        XCTAssertTrue(asks(7))
+        XCTAssertNil(journal.moment(id)?.outcomeDay)
+    }
+
+    func testMonthShowsItsCardsAndEarlierOnesThatAreWaiting() throws {
+        let (prayer, category) = try topic("interview")
+        let other = try topic("parents")
+        let journal = journal()
+        let december = Month(day(-3))
+        let waiting = journal.keepOrContinue(prayer, in: category.id, on: day(-3))
+        let recent = journal.keepOrContinue(other.prayer, in: other.category.id, on: today)
+        func ids(_ month: Month, _ day: Day? = nil, today: Day) -> [UUID] {
+            journal.moments(in: month, on: day, today: today).map(\.id)
+        }
+        XCTAssertEqual(ids(Month(today), today: today), [recent, waiting])
+        XCTAssertEqual(ids(Month(today), today: day(-1)), [recent])
+        XCTAssertEqual(ids(december, today: today), [waiting])
+        XCTAssertEqual(ids(Month(today), today, today: today), [recent])
+        XCTAssertEqual(ids(Month(today), day(5), today: today), [])
+    }
+
+    func testMonthlySummary() throws {
+        let (prayer, category) = try topic("interview")
+        let other = try topic("parents")
+        let journal = journal()
+        let month = Month(today)
+        XCTAssertNil(month.summary(of: journal.moments))
+        let id = journal.keepOrContinue(prayer, in: category.id, on: today)
+        XCTAssertEqual(month.summary(of: journal.moments), "In January, you brought 1 important moment to God.")
+        _ = journal.setOutcome("It went well", of: id, on: day(4))
+        XCTAssertEqual(
+            month.summary(of: journal.moments),
+            "In January, you brought 1 important moment to God and wrote down what happened.")
+        _ = journal.keepOrContinue(other.prayer, in: other.category.id, on: today)
+        XCTAssertEqual(
+            month.summary(of: journal.moments),
+            "In January, you brought 2 important moments to God and wrote down what happened for 1 of them.")
+        XCTAssertNil(month.adding(1).summary(of: journal.moments))
+    }
+
+    func testDeletingACardKeepsTheCountAndClearingRemovesCards() throws {
+        let (prayer, category) = try topic("interview")
+        let first = journal()
+        first.amen(title: prayer.title, reflection: nil, on: today)
+        first.deleteMoment(first.keepOrContinue(prayer, in: category.id, on: today))
+        XCTAssertTrue(journal().moments.isEmpty)
+        XCTAssertEqual(journal().prayers(in: Month(today)).count, 1)
+        XCTAssertTrue(first.keep(prayer, in: category.id, about: "", on: today))
+        XCTAssertEqual(journal().moments.count, 1)
+        first.clear(today: today)
+        XCTAssertTrue(journal().moments.isEmpty)
+    }
+
     func testJournalAndProfileSurviveARestart() {
         journal().amen(title: "Morning", reflection: nil, on: today)
         XCTAssertEqual(journal().entries.map(\.title), ["Morning"])

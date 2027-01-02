@@ -49,8 +49,18 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
+          mkdir -p samples
+          (while sleep 3; do
+            pid=$(pgrep -x Selah | head -1) || continue
+            at=$(date +%H%M%S)
+            top -l 1 -n 8 -o cpu -stats pid,command,cpu > samples/$at-top.txt
+            sample "$pid" 1 20 -file samples/$at.txt >/dev/null 2>&1
+          done) &
+          sampler=$!
           xcodebuild test -project Selah.xcodeproj -scheme Selah \
+            -only-testing:SelahUITests/SelahUITests/testChinese \
             -destination "id=$SIMULATOR" -resultBundlePath Selah.xcresult > test.log 2>&1 || failed=1
+          kill $sampler || true
           grep -vE '^\s+(cd|export|/Applications)' test.log | tail -n 100
           echo "::group::Results"
           grep -E "^/.*error:|^Test Case .*(passed|failed)|Executed|^Failing|^\s+Selah(UI)?Tests\." test.log | grep -v "^    t =" || true
@@ -76,3 +86,4 @@ jobs:
           path: |
             screenshots/*.png
             test.log
+            samples/*

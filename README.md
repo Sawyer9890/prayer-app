@@ -10,7 +10,7 @@
 2. 顶部选一个 iPhone 模拟器，按 `⌘R` 运行，按 `⌘U` 跑测试。
 3. 装到真机：在 Selah target 的 Signing & Capabilities 里选自己的 Team。
 
-没有 Mac 也能看效果：每个 PR 会在 GitHub 的云端 Mac 上编译和测试，并把每个页面截图。打开 PR 的 Checks，进入 CI，在页面底部下载 `screenshots`。
+没有 Mac 也能看效果：每个 PR 会在 GitHub 的云端 Mac 上编译和测试，并把每个页面截图。打开 PR 的 Checks，进入 CI，在页面底部下载 `screenshots-1`。给 PR 加上 `full-test` 标签，会把全部测试跑 5 轮。
 
 ## 目录结构
 

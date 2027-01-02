@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
 
@@ -27,6 +28,11 @@ jobs:
   test:
     runs-on: macos-26
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # The "full-test" label runs everything five times on the same code.
+        round: ${{ fromJSON(contains(github.event.pull_request.labels.*.name, 'full-test') && '[1,2,3,4,5]' || '[1]') }}
     steps:
       - uses: actions/checkout@v7
       - name: Pick a simulator
@@ -61,5 +67,5 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.round }}
           path: screenshots/*.png

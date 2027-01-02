@@ -6,6 +6,7 @@ struct SelahApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        UIWindow.diagnose()
         #if DEBUG
         // UI tests start from a clean install.
         if ProcessInfo.processInfo.arguments.contains("-resetData") {

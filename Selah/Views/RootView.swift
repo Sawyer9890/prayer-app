@@ -46,9 +46,11 @@ struct RootView: View {
         }
         .preferredColorScheme(model.route.hasDarkTop && !model.isBlessing ? .dark : .light)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            NSLog("DIAG keyboard will show")
             isKeyboardShown = true
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            NSLog("DIAG keyboard will hide")
             isKeyboardShown = false
         }
     }
@@ -94,7 +96,7 @@ private struct TabBar: View {
     }
 
     private func tab(_ tab: Route.Tab, _ title: String, _ icon: Icon, _ route: Route) -> some View {
-        Button { model.show(route) } label: {
+        Button { NSLog("DIAG tab %@", title); model.show(route) } label: {
             VStack(spacing: 5) {
                 icon.view(width: 25)
                 Text(title).font(.system(size: 12, weight: tab == selected ? .semibold : .regular))
@@ -187,5 +189,23 @@ private struct ConfirmationView: View {
 
     private func label(_ text: String) -> some View {
         Text(text).font(.system(size: 16, weight: .medium)).frame(maxWidth: .infinity).frame(height: 46)
+    }
+}
+
+extension UIWindow {
+    static func diagnose() {
+        let a = class_getInstanceMethod(UIWindow.self, #selector(UIWindow.sendEvent(_:)))!
+        let b = class_getInstanceMethod(UIWindow.self, #selector(UIWindow.diagSendEvent(_:)))!
+        method_exchangeImplementations(a, b)
+    }
+
+    @objc func diagSendEvent(_ event: UIEvent) {
+        for touch in event.allTouches ?? [] where touch.phase != .moved && touch.phase != .stationary {
+            let point = touch.location(in: nil)
+            NSLog("DIAG touch phase %d at %.0f,%.0f window %@ view %@ age %.3f", touch.phase.rawValue, point.x, point.y,
+                  String(describing: type(of: self)), touch.view.map { String(describing: type(of: $0)) } ?? "nil",
+                  ProcessInfo.processInfo.systemUptime - touch.timestamp)
+        }
+        diagSendEvent(event)
     }
 }

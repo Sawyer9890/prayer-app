@@ -48,6 +48,7 @@ struct PressStyle: ButtonStyle {
         configuration.label
             .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .onChange(of: configuration.isPressed) { _, now in NSLog("DIAG pressed %d", now ? 1 : 0) }
     }
 }
 

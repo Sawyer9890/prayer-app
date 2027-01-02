@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 
 struct BackButton: View {
@@ -7,7 +8,7 @@ struct BackButton: View {
         Button(action: action) {
             Icon.back.view(width: 20).foregroundStyle(Color(0x71685C)).frame(width: 46, height: 52)
         }
-        .accessibilityLabel("Go back")
+        .accessibilityLabel(tr("Go back"))
     }
 }
 
@@ -59,12 +60,12 @@ struct PrayerView: View {
         VStack(spacing: 0) {
             Text(request.title)
                 .font(.baskerville(metrics.w(9, 31...43)))
-                .tracking(-1)
+                .tightened(1)
                 .accessibilityAddTraits(.isHeader)
                 .reveal(duration: 0.5, from: metrics.h(17), scale: 1.16)
             Group {
                 if model.plus.isActive {
-                    PlayerBar()
+                    PlayerBar(language: .of(request.lines.first ?? ""))
                         .padding(.top, 24)
                         // Stays in reach at the top while the prayer scrolls underneath.
                         .visualEffect { content, proxy in
@@ -79,7 +80,7 @@ struct PrayerView: View {
                     .foregroundStyle(Color(0x825538))
                     .frame(minHeight: 32)
                 words.id("words").reveal(delay: 0.15)
-                Button("Amen") { model.amen(request, back: back) }
+                Button(tr("Amen")) { model.amen(request, back: back) }
                     .buttonStyle(PillStyle(fill: Color(0x504B60)))
                     .padding(.top, 26)
                     .reveal(delay: 0.15)
@@ -96,7 +97,7 @@ struct PrayerView: View {
         for (index, line) in lines.enumerated() where index > 0 && index < lines.count - 1 {
             var sentence = AttributedString(line)
             if index == model.reader.current { sentence.backgroundColor = Color(0xF9E3BB) }
-            body += sentence + AttributedString(" ")
+            body += sentence + AttributedString(AppLanguage.of(line).sentenceSpace)
         }
         return VStack(spacing: 12) {
             edge(0)
@@ -119,12 +120,12 @@ struct PrayerView: View {
     private var lockedVoice: some View {
         Button {
             let here = Route.prayer(request, back: back)
-            model.move(to: .plus(topic: "Listen & repeat", close: here, resume: here))
+            model.move(to: .plus(topic: tr("Listen & repeat"), close: here, resume: here))
         } label: {
             HStack(spacing: 10) {
                 Icon.lock.view(width: 17)
-                Text("Listen & repeat")
-                Text("PLUS").font(.system(size: 11, weight: .semibold)).tracking(1)
+                Text(tr("Listen & repeat"))
+                Text(tr("PLUS")).font(.system(size: 11, weight: .semibold)).tracking(1)
             }
             .foregroundStyle(Color(0x4B465B))
             .padding(.horizontal, 17)
@@ -136,7 +137,12 @@ struct PrayerView: View {
 
 private struct PlayerBar: View {
     @Environment(AppModel.self) private var model
-    @State private var voices = PrayerReader.voices
+    @State private var voices: [AVSpeechSynthesisVoice]
+
+    /// Takes the prayer's language, which differs from the app's if that was changed after it was saved.
+    init(language: AppLanguage) {
+        _voices = State(initialValue: PrayerReader.voices(for: language))
+    }
 
     var body: some View {
         @Bindable var reader = model.reader
@@ -147,23 +153,23 @@ private struct PlayerBar: View {
                     .frame(width: 42, height: 42)
                     .background(Color(0x595368), in: .circle)
             }
-            .accessibilityLabel(reader.isReading ? "Pause prayer" : "Play prayer")
+            .accessibilityLabel(tr(reader.isReading ? "Pause prayer" : "Play prayer"))
             Menu {
-                Picker("Listening mode", selection: $reader.mode) {
-                    ForEach(PrayerReader.Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                Picker(tr("Listening mode"), selection: $reader.mode) {
+                    ForEach(PrayerReader.Mode.allCases, id: \.self) { Text(tr($0.rawValue)).tag($0) }
                 }
-            } label: { choice(reader.mode.rawValue) }
-                .accessibilityLabel("Listening mode")
+            } label: { choice(tr(reader.mode.rawValue)) }
+                .accessibilityLabel(tr("Listening mode"))
             Color(0x85735E, 0.27).frame(width: 1, height: 22)
             Menu {
-                Picker("Voice", selection: $reader.voiceID) {
-                    Text("Voice").tag(String?.none)
+                Picker(tr("Voice"), selection: $reader.voiceID) {
+                    Text(tr("Voice")).tag(String?.none)
                     ForEach(voices, id: \.identifier) { voice in
                         Text("\(voice.name) · \(voice.language)").tag(String?.some(voice.identifier))
                     }
                 }
-            } label: { choice(voices.first { $0.identifier == reader.voiceID }?.name ?? "Voice") }
-                .accessibilityLabel("Voice")
+            } label: { choice(voices.first { $0.identifier == reader.voiceID }?.name ?? tr("Voice")) }
+                .accessibilityLabel(tr("Voice"))
         }
         .padding(6)
         .background(Color(0xF4EADE), in: .capsule)

@@ -22,7 +22,7 @@ struct PlusView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 23)
                         .padding(.bottom, 16)
-                    Button("Get \(plan.name.lowercased()) Plus", action: buy)
+                    Button(plan.action, action: buy)
                         .buttonStyle(PillStyle(fill: Color(0x49396D), fillsWidth: true))
                         .disabled(isBuying)
                     if let problem {
@@ -49,7 +49,7 @@ struct PlusView: View {
                     .frame(width: 40, height: 40)
                     .background(Color(0x151722, 0.38), in: .circle)
             }
-            .accessibilityLabel("Close")
+            .accessibilityLabel(tr("Close"))
             .padding(.top, 12)
             .padding(.trailing, 15)
         }
@@ -57,8 +57,8 @@ struct PlusView: View {
 
     private var hero: some View {
         VStack(spacing: 5) {
-            Text("Selah Plus").font(.georgia(39)).tracking(-1.4).accessibilityAddTraits(.isHeader)
-            Text(topic == "Selah Plus" ? "More ways to pray" : topic).font(.georgia(18, italic: true))
+            Text("Selah Plus").font(.georgia(39)).tightened(1.4).accessibilityAddTraits(.isHeader)
+            Text(topic == "Selah Plus" ? tr("More ways to pray") : topic).font(.georgia(18, italic: true))
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)
@@ -70,15 +70,15 @@ struct PlusView: View {
 
     private var comparison: some View {
         Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
-            row(Text("Included").bold(), Text("Free").bold(), Text("Plus"))
+            row(Text(tr("Included")).bold(), Text(tr("Free")).bold(), Text("Plus"))
             ForEach(copy.benefits, id: \.title) { benefit in
                 Color(0x272940, 0.075).frame(height: 1).gridCellUnsizedAxes(.horizontal)
                 row(
                     Text(benefit.title),
                     Text(benefit.free ? "✓" : "—")
                         .foregroundStyle(benefit.free ? Color(0x343348) : Color(0xA49D97))
-                        .accessibilityLabel(benefit.free ? "Included in free" : "Not included in free"),
-                    Text("✓").accessibilityLabel("Included in Plus"))
+                        .accessibilityLabel(tr(benefit.free ? "Included in free" : "Not included in free")),
+                    Text("✓").accessibilityLabel(tr("Included in Plus")))
             }
         }
         .font(.system(size: 14))
@@ -115,7 +115,7 @@ struct PlusView: View {
             }
             .overlay(alignment: .top) {
                 if option == .yearly {
-                    Text("Save 50%")
+                    Text(tr("Save 50%"))
                         .font(.system(size: 12))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 11)
@@ -153,7 +153,7 @@ struct PlusView: View {
                 try await model.plus.subscribe(to: plan)
                 model.move(to: resume)
             } catch {
-                problem = "Subscriptions aren’t available yet."
+                problem = tr("Subscriptions aren’t available yet.")
             }
         }
     }

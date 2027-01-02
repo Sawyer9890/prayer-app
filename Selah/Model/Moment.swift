@@ -36,6 +36,11 @@ struct Moment: Codable, Identifiable, Equatable {
 
     func isPrayed(in month: Month) -> Bool { days.contains { month.contains($0) } }
 
+    /// Follows the app's language, unlike the prayer, which stays as it was prayed.
+    var localizedTitle: String {
+        AppContent.library.categories.first { $0.id == categoryID }?.topics.first { $0.id == prayerID }?.title ?? title
+    }
+
     /// The card gently asks what happened a few days after the last prayer.
     func asksForOutcome(on today: Day) -> Bool {
         outcome.isEmpty && Moment.followUpWindow.contains(today.days(since: lastDay))
@@ -46,7 +51,7 @@ struct Moment: Codable, Identifiable, Equatable {
     }
 
     var question: String {
-        AppContent.library.categories.first { $0.id == categoryID }?.followUp ?? "What has happened since?"
+        AppContent.library.categories.first { $0.id == categoryID }?.followUp ?? tr("What has happened since?")
     }
 }
 
@@ -62,11 +67,15 @@ extension Month {
         let kept = moments.filter { $0.isPrayed(in: self) }
         guard !kept.isEmpty else { return nil }
         let answered = kept.filter { !$0.outcome.isEmpty }.count
-        var text = "In \(days[0].formatted("MMMM")), you brought \(kept.count) important"
-            + " \(kept.count == 1 ? "moment" : "moments") to God"
-        if answered > 0 {
-            text += " and wrote down what happened" + (kept.count == 1 ? "" : " for \(answered) of them")
+        let name = days[0].formatted("MMMM")
+        switch (kept.count, answered) {
+        case (1, 0): return tr("In %@, you brought 1 important moment to God.", name)
+        case (1, _): return tr("In %@, you brought 1 important moment to God and wrote down what happened.", name)
+        case (_, 0): return tr("In %1$@, you brought %2$@ important moments to God.", name, kept.count)
+        default:
+            return tr(
+                "In %1$@, you brought %2$@ important moments to God and wrote down what happened for %3$@ of them.",
+                name, kept.count, answered)
         }
-        return text + "."
     }
 }

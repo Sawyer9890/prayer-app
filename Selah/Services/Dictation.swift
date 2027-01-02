@@ -23,14 +23,15 @@ final class Dictation {
 
         guard await Self.isAllowed() else {
             if session == self.session {
-                finish(message: "Dictation unavailable. Check microphone access or type here.")
+                finish(message: tr("Dictation unavailable. Check microphone access or type here."))
             }
             return
         }
         // The user may have left or tapped stop while the permission alert was up.
         guard session == self.session, isRecording else { return }
-        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US")), recognizer.isAvailable else {
-            return finish(message: "Dictation unavailable here. Try your keyboard microphone.")
+        let locale = Locale(identifier: AppLanguage.current.speech)
+        guard let recognizer = SFSpeechRecognizer(locale: locale), recognizer.isAvailable else {
+            return finish(message: tr("Dictation unavailable here. Try your keyboard microphone."))
         }
 
         do {
@@ -43,7 +44,7 @@ final class Dictation {
             request.shouldReportPartialResults = true
             request.addsPunctuation = true
             guard Self.connect(engine, to: request) else {
-                return finish(message: "Microphone unavailable.")
+                return finish(message: tr("Microphone unavailable."))
             }
             self.engine = engine
             self.request = request
@@ -54,9 +55,9 @@ final class Dictation {
             }
             engine.prepare()
             try engine.start()
-            message = "Listening… Tap to stop."
+            message = tr("Listening… Tap to stop.")
         } catch {
-            finish(message: "Microphone unavailable.")
+            finish(message: tr("Microphone unavailable."))
         }
     }
 

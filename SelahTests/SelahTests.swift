@@ -7,11 +7,13 @@ final class SelahTests: XCTestCase {
     private let today = Day(year: 2027, month: 1, day: 1)
 
     override func setUp() async throws {
+        AppLanguage.choose(.english)
         folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     }
 
     override func tearDown() async throws {
         try? FileManager.default.removeItem(at: folder)
+        AppLanguage.choose(nil)
     }
 
     private func journal() -> Journal { Journal(store: FileStore(name: "journal", folder: folder)) }
@@ -23,8 +25,8 @@ final class SelahTests: XCTestCase {
         XCTAssertEqual(library.categories.map(\.free), [true, false, false, false, false, false])
         let daily = library.daily.indices.flatMap { library.prayers(on: Day(year: 2027, month: 1, day: 1 + $0)) }
         for prayer in daily + library.categories.flatMap(\.topics) {
-            XCTAssertEqual(prayer.lines.first, PrayerText.opening, prayer.title)
-            XCTAssertEqual(prayer.lines.last, PrayerText.closing, prayer.title)
+            XCTAssertEqual(prayer.lines.first, PrayerText.opening(in: .english), prayer.title)
+            XCTAssertEqual(prayer.lines.last, PrayerText.closing(in: .english), prayer.title)
             XCTAssertGreaterThan(prayer.lines.count, 3, prayer.title)
         }
     }
@@ -51,20 +53,84 @@ final class SelahTests: XCTestCase {
     }
 
     func testCopyHasNoDemoWording() throws {
-        for name in ["copy", "questions", "prayers"] {
+        for name in ["copy", "questions", "prayers", "copy.zh-Hans", "prayers.zh-Hans", "interface.zh-Hans"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"))
             let text = try String(contentsOf: url, encoding: .utf8).lowercased()
-            for word in ["demo", "preview", "browser"] { XCTAssertFalse(text.contains(word), "\(name): \(word)") }
+            for word in ["demo", "preview", "browser", "演示", "预览", "浏览器"] { XCTAssertFalse(text.contains(word), "\(name): \(word)") }
         }
     }
 
     func testGeneratedPrayerIsSplitIntoSentences() async throws {
-        let prayer = try await TemplatePrayerGenerator().prayer(for: " I rested. ")
-        XCTAssertEqual(PrayerText.lines(for: prayer), [
+        let prayer = try await TemplatePrayerGenerator().prayer(for: " I rested. ", in: .english)
+        XCTAssertEqual(PrayerText.lines(for: prayer, in: .english), [
             "Heavenly Father,", "I bring You this part of my day:", "“I rested.”",
             "Thank You for walking with me through it.",
             "Help me hold on to what was good and entrust what is unfinished to You tonight.",
             "In Jesus’ name, Amen.",
+        ])
+    }
+
+    // MARK: Languages
+
+    func testThePhonesFirstSupportedLanguageIsUsed() {
+        XCTAssertEqual(AppLanguage.preferred(from: ["zh-Hans-US", "en-US"]), .chinese)
+        XCTAssertEqual(AppLanguage.preferred(from: ["zh-Hant-TW", "en-US"]), .chinese)
+        XCTAssertEqual(AppLanguage.preferred(from: ["es-US", "en-US", "zh-Hans-US"]), .english)
+        XCTAssertEqual(AppLanguage.preferred(from: ["es-US"]), .english)
+    }
+
+    func testAChosenLanguageIsRemembered() {
+        AppLanguage.choose(.chinese)
+        XCTAssertEqual(AppLanguage.chosen, .chinese)
+        XCTAssertEqual(tr("Settings"), "设置")
+        AppLanguage.choose(nil)
+        XCTAssertNil(AppLanguage.chosen)
+    }
+
+    func testTheChineseLibraryMatchesTheEnglish() {
+        let english = AppContent.library(in: .english), chinese = AppContent.library(in: .chinese)
+        XCTAssertEqual(english.today.map(\.id), chinese.today.map(\.id))
+        XCTAssertEqual(english.categories.map(\.id), chinese.categories.map(\.id))
+        XCTAssertEqual(english.categories.map(\.free), chinese.categories.map(\.free))
+        XCTAssertEqual(english.categories.map(\.keep), chinese.categories.map(\.keep))
+        for (one, other) in zip(english.categories, chinese.categories) {
+            XCTAssertEqual(one.topics.map(\.id), other.topics.map(\.id))
+            XCTAssertEqual(one.followUp == nil, other.followUp == nil, one.title)
+            for prayer in other.topics {
+                XCTAssertEqual(prayer.lines.first, PrayerText.opening(in: .chinese), prayer.title)
+                XCTAssertEqual(prayer.lines.last, PrayerText.closing(in: .chinese), prayer.title)
+                XCTAssertGreaterThan(prayer.lines.count, 3, prayer.title)
+            }
+        }
+    }
+
+    func testTheQuestionnaireIsTranslated() {
+        AppLanguage.choose(.chinese)
+        let questionnaire = AppContent.questionnaire
+        let texts = questionnaire.steps.flatMap { [$0.title] + $0.options }
+            + questionnaire.profile.flatMap { [$0.title] + ($0.options ?? []) }
+        for text in texts where text != "App Store" { XCTAssertNotEqual(tr(text), text) }
+    }
+
+    func testChineseDatesAndSummary() throws {
+        AppLanguage.choose(.chinese)
+        XCTAssertEqual(today.formatted("MMMM d, yyyy"), "2027年1月1日")
+        XCTAssertEqual(Month(today).title, "2027年1月")
+        let (prayer, category) = try topic("interview")
+        let journal = journal()
+        let id = journal.keepOrContinue(prayer, in: category.id, on: today)
+        XCTAssertEqual(Month(today).summary(of: journal.moments), "1月，你把 1 件重要的事带到神面前。")
+        AppLanguage.choose(.english)
+        XCTAssertEqual(journal.moment(id)?.localizedTitle, "Interview")
+        XCTAssertEqual(journal.moment(id)?.lines, prayer.lines, "The prayer stays as it was prayed")
+    }
+
+    func testChinesePrayerIsSplitIntoSentences() async throws {
+        let prayer = try await TemplatePrayerGenerator().prayer(for: "今天很累。但我休息了。", in: .chinese)
+        XCTAssertEqual(PrayerText.lines(for: prayer, in: .chinese), [
+            "亲爱的天父：", "我把今天的这一部分带到祢面前：", "“今天很累。", "但我休息了。”",
+            "感谢祢陪我走过这一切。", "求祢帮助我记住其中的美好，今晚也把还没有完成的交托给祢。",
+            "奉主耶稣基督的名祷告，阿们。",
         ])
     }
 
@@ -96,7 +162,7 @@ final class SelahTests: XCTestCase {
         XCTAssertEqual(journal.write("A long walk home", to: id, on: today).id, id)
         XCTAssertEqual(journal.entries.count, 1)
         XCTAssertFalse(journal.hasPrayed(on: today))
-        XCTAssertTrue(journal.attach(prayer: "Thank You.", to: try XCTUnwrap(id)))
+        XCTAssertTrue(journal.attach(prayer: "Thank You.", in: .english, to: try XCTUnwrap(id)))
         XCTAssertTrue(journal.amen(title: "Today’s reflection", reflection: id, on: today))
         XCTAssertEqual(journal.entries.count, 1)
         XCTAssertEqual(journal.prayers(in: Month(today)).count, 1)
@@ -112,7 +178,7 @@ final class SelahTests: XCTestCase {
     func testDeletingOrClearingDoesNotAllowASecondReflectionPrayer() throws {
         let journal = journal()
         let id = try XCTUnwrap(journal.write("Hello", to: nil, on: today).id)
-        XCTAssertTrue(journal.attach(prayer: "Thank You.", to: id))
+        XCTAssertTrue(journal.attach(prayer: "Thank You.", in: .english, to: id))
         journal.amen(title: "Today’s reflection", reflection: id, on: today)
         journal.deleteReflection(id)
         XCTAssertNil(journal.reflection(on: today))

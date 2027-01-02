@@ -11,6 +11,7 @@ struct SelahApp: App {
             FileStore<[JournalEntry]>(name: "journal").delete()
             FileStore<[Moment]>(name: "moments").delete()
             FileStore<Profile.Stored>(name: "profile").delete()
+            AppLanguage.choose(nil)
         }
         // UI tests see what Journey looks like a few days after an important prayer.
         if ProcessInfo.processInfo.arguments.contains("-ageMoments") {

@@ -4,11 +4,13 @@ import XCTest
 @MainActor
 final class SelahUITests: XCTestCase {
     private var app: XCUIApplication!
+    /// The tests find buttons by their English names, whatever the simulator's language is.
+    private let english = ["-AppleLanguages", "(en)"]
 
     override func setUp() async throws {
         app = XCUIApplication()
         continueAfterFailure = false
-        app.launchArguments = ["-resetData"]
+        app.launchArguments = english + ["-resetData"]
         app.launch()
     }
 
@@ -159,7 +161,7 @@ final class SelahUITests: XCTestCase {
 
         // Nothing is lost when the app restarts
         app.terminate()
-        app.launchArguments = []
+        app.launchArguments = english
         app.launch()
         tap("Journey")
         XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: 8))
@@ -263,7 +265,7 @@ final class SelahUITests: XCTestCase {
 
         // A few days later the card asks what happened
         app.terminate()
-        app.launchArguments = ["-ageMoments"]
+        app.launchArguments = english + ["-ageMoments"]
         app.launch()
         tap("Journey")
         XCTAssertTrue(card("What has happened since?").waitForExistence(timeout: 8))
@@ -292,7 +294,7 @@ final class SelahUITests: XCTestCase {
 
         // Everything is still there after a restart, and a card can be deleted
         app.terminate()
-        app.launchArguments = []
+        app.launchArguments = english
         app.launch()
         tap("Journey")
         XCTAssertTrue(card("They called back. I start in February.").waitForExistence(timeout: 8))
@@ -305,5 +307,84 @@ final class SelahUITests: XCTestCase {
         tap("Delete")
         XCTAssertTrue(card("Second company").waitForNonExistence(timeout: 5))
         XCTAssertTrue(card("They called back. I start in February.").waitForExistence(timeout: 8))
+    }
+
+    func testChinese() {
+        // A Chinese phone starts in Chinese
+        app.terminate()
+        app.launchArguments = ["-resetData", "-AppleLanguages", "(zh-Hans)"]
+        app.launch()
+        XCTAssertTrue(app.buttons["开始使用"].waitForExistence(timeout: 15))
+        shot("30-zh-welcome")
+        tap("开始使用")
+        for answer in ["教会", "每天一次", "家里", "不知道说什么"] {
+            tap(answer)
+            if answer == "不知道说什么" { shot("31-zh-question") }
+            tap("继续")
+        }
+        see("简单介绍一下你自己")
+        for field in ["gender", "age", "faith", "country"] { tap("\(field).Prefer not to say") }
+        shot("32-zh-about-you")
+        tap("完成")
+        XCTAssertTrue(app.buttons["开始祷告"].waitForExistence(timeout: 12))
+        Thread.sleep(forTimeInterval: 3.5)
+        shot("33-zh-companion")
+        tap("开始祷告")
+        XCTAssertTrue(app.buttons["今日"].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1)
+        shot("34-zh-today")
+
+        // An important prayer and its card
+        tap("探索")
+        see("每个时刻的祷告")
+        shot("35-zh-explore")
+        tap("人生时刻")
+        XCTAssertTrue(app.buttons["面试"].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1.5)
+        shot("36-zh-bubbles")
+        tap("面试")
+        XCTAssertTrue(app.buttons["订阅年付 Plus"].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 0.6)
+        shot("37-zh-plus")
+        tap("订阅年付 Plus")
+        XCTAssertTrue(app.buttons["阿们"].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1)
+        shot("38-zh-prayer")
+        tap("阿们")
+        see("这篇祷告是为了什么事？")
+        tap("跳过")
+        XCTAssertTrue(app.buttons["litDay"].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 2)
+        shot("39-zh-journey")
+        card("面试").tap()
+        see("为了什么事")
+        shot("40-zh-card")
+        tap("返回")
+
+        // Switching to English and back changes the whole app, and the answers stay selected
+        tap("设置")
+        shot("41-zh-settings")
+        card("语言").tap()
+        XCTAssertTrue(app.buttons["language.en"].waitForExistence(timeout: 8))
+        shot("42-zh-language")
+        tap("language.en")
+        see("Settings")
+        XCTAssertTrue(app.buttons["Today"].exists)
+        tap("Journey")
+        XCTAssertTrue(card("Interview").waitForExistence(timeout: 8))
+
+        // The choice is kept when the app restarts, on an English phone too
+        tap("Settings")
+        card("Language").tap()
+        tap("language.zh-Hans")
+        see("设置")
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+        XCTAssertTrue(app.buttons["今日"].waitForExistence(timeout: 15))
+        tap("历程")
+        tap("设置")
+        card("语言").tap()
+        tap("language.phone")
     }
 }

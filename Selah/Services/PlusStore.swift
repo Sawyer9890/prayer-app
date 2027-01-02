@@ -3,13 +3,14 @@ import Observation
 enum PlusPlan: CaseIterable {
     case yearly, monthly
 
-    var name: String { self == .yearly ? "Yearly" : "Monthly" }
-    var price: String { self == .yearly ? "$29.99 / year" : "$4.99 / month" }
-    var note: String { self == .yearly ? "$2.50 monthly equivalent" : "Billed monthly" }
+    var name: String { tr(self == .yearly ? "Yearly" : "Monthly") }
+    var price: String { tr(self == .yearly ? "$29.99 / year" : "$4.99 / month") }
+    var note: String { tr(self == .yearly ? "$2.50 monthly equivalent" : "Billed monthly") }
+    var action: String { tr(self == .yearly ? "Get yearly Plus" : "Get monthly Plus") }
     var terms: String {
-        let charge = self == .yearly
-            ? "$29.99 at confirmation and every year" : "$4.99 at confirmation and every month"
-        return "No trial. Your Apple Account will be charged \(charge) until canceled."
+        tr(self == .yearly
+            ? "No trial. Your Apple Account will be charged $29.99 at confirmation and every year until canceled."
+            : "No trial. Your Apple Account will be charged $4.99 at confirmation and every month until canceled.")
     }
 }
 

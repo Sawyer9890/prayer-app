@@ -92,7 +92,7 @@ struct TodayView: View {
         return VStack(spacing: 12) {
             Text(title)
                 .font(.baskerville(isLast ? metrics.w(9, 30...38) : metrics.w(11, 35...50)))
-                .tracking(-1.6)
+                .tightened(1.6)
                 .frame(maxWidth: isLast ? metrics.w(68) : nil)
                 .scaleEffect(pressed == index ? 1.16 : 1)
             Text(subtitle)
@@ -120,7 +120,7 @@ struct TodayView: View {
     private var date: some View {
         VStack(spacing: 10) {
             Text(day.formatted("EEEE").uppercased()).font(.system(size: 12)).tracking(3)
-            Text(day.formatted("MMMM d")).font(.baskerville(metrics.w(7.2, 25...34))).tracking(-0.6)
+            Text(day.formatted("MMMM d")).font(.baskerville(metrics.w(7.2, 25...34))).tightened(0.6)
         }
         .foregroundStyle(.white)
         .shadow(color: Color(0x404058, 0.4), radius: 2, y: 1)

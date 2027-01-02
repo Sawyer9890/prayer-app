@@ -11,6 +11,8 @@ struct JournalEntry: Codable, Identifiable, Equatable {
     var pending = false
     /// A prayer was made from this entry, which uses up that day's reflection prayer.
     var generated = false
+    /// The language of `prayer`. Entries saved before there was a choice have none, and are in English.
+    var language: AppLanguage?
 }
 
 /// The prayers and reflections kept on this device.
@@ -80,11 +82,12 @@ final class Journal {
     }
 
     /// Returns false, and changes nothing, if the prayer could not be saved.
-    func attach(prayer: String, to id: UUID) -> Bool {
+    func attach(prayer: String, in language: AppLanguage, to id: UUID) -> Bool {
         guard let index = index(of: id) else { return false }
         let before = entries[index]
         entries[index].prayer = prayer
         entries[index].generated = true
+        entries[index].language = language
         if save() { return true }
         entries[index] = before
         return false

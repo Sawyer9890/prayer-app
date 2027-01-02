@@ -13,7 +13,7 @@ struct MomentRow: View {
                     .font(.system(size: 12, weight: .semibold))
                     .tracking(1)
                     .foregroundStyle(Color(0x905E3B))
-                Text(moment.title).font(.baskerville(24)).tracking(-0.4)
+                Text(moment.localizedTitle).font(.baskerville(24)).tightened(0.4)
                 if !moment.about.isEmpty {
                     Text(moment.about).font(.system(size: 16)).foregroundStyle(Color(0x403A43)).lineLimit(2)
                 }
@@ -28,7 +28,7 @@ struct MomentRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(0xFFFAF2, 0.8), in: .rect(cornerRadius: 19))
         }
-        .accessibilityHint("Opens the prayer")
+        .accessibilityHint(tr("Opens the prayer"))
         .padding(.top, 15)
     }
 
@@ -57,7 +57,7 @@ struct MomentView: View {
                 BackButton { model.move(to: back) }
                 if let moment = model.journal.moment(id) {
                     card(moment)
-                    Button("Delete this card") { model.confirmDelete(moment, then: back) }
+                    Button(tr("Delete this card")) { model.confirmDelete(moment, then: back) }
                         .font(.system(size: 13))
                         .foregroundStyle(Color(0x776B69))
                         .padding(.vertical, 14)
@@ -75,17 +75,17 @@ struct MomentView: View {
     private func card(_ moment: Moment) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(moment.firstDay.formatted("MMMM d, yyyy")).font(.system(size: 13)).foregroundStyle(Color(0x905E3B))
-            Text(moment.title)
-                .font(.baskerville(36)).tracking(-1).padding(.top, 8).accessibilityAddTraits(.isHeader)
+            Text(moment.localizedTitle)
+                .font(.baskerville(36)).tightened(1).padding(.top, 8).accessibilityAddTraits(.isHeader)
             if moment.days.count > 1 {
-                Text("Prayed \(moment.days.count) times, last on \(moment.lastDay.formatted("MMMM d"))")
+                Text(tr("Prayed %1$@ times, last on %2$@", moment.days.count, moment.lastDay.formatted("MMMM d")))
                     .font(.system(size: 14)).foregroundStyle(Color(0x6A605C)).padding(.top, 8)
             }
-            section("What it was for", moment.about, add: "Add a note", edit: "Edit note", .about)
-            heading("Your prayer")
+            section(tr("What it was for"), moment.about, add: tr("Add a note"), edit: tr("Edit note"), .about)
+            heading(tr("Your prayer"))
             passage(moment.lines.joined(separator: "\n"))
-            section(moment.question, moment.outcome, day: moment.outcomeDay, add: "Write it down", edit: "Edit", .outcome)
-            Button("Pray again") { model.move(to: .prayer(PrayerRequest(moment), back: here)) }
+            section(moment.question, moment.outcome, day: moment.outcomeDay, add: tr("Write it down"), edit: tr("Edit"), .outcome)
+            Button(tr("Pray again")) { model.move(to: .prayer(PrayerRequest(moment), back: here)) }
                 .buttonStyle(PillStyle())
                 .frame(maxWidth: .infinity)
                 .padding(.top, 26)
@@ -102,7 +102,7 @@ struct MomentView: View {
         if !text.isEmpty {
             passage(text)
             if let day {
-                Text("Written \(day.formatted("MMMM d, yyyy"))")
+                Text(tr("Written %@", day.formatted("MMMM d, yyyy")))
                     .font(.system(size: 13)).foregroundStyle(Color(0x6A605C)).padding(.top, 8)
             }
         }
@@ -113,7 +113,7 @@ struct MomentView: View {
     }
 
     private func heading(_ text: String) -> some View {
-        Text(text).font(.georgia(22)).tracking(-0.4).padding(.top, 24).accessibilityAddTraits(.isHeader)
+        Text(text).font(.georgia(22)).tightened(0.4).padding(.top, 24).accessibilityAddTraits(.isHeader)
     }
 
     private func passage(_ text: String) -> some View {
@@ -135,23 +135,26 @@ struct KeepMomentView: View {
         if let moment {
             let isContinued = moment.days.count > 1
             WritingPage(
-                title: "What was this prayer for?",
+                title: tr("What was this prayer for?"),
                 detail: isContinued
-                    ? "You’ve prayed this \(moment.days.count) times since \(moment.firstDay.formatted("MMMM d"))."
-                    : "“\(moment.title)” is kept in Journey. Add a few words to remember it by.",
-                placeholder: "I’m praying for…", initial: moment.about, limit: Moment.aboutLimit,
-                action: "Save", skip: "Skip",
+                    ? tr(
+                        "You’ve prayed this %1$@ times since %2$@.",
+                        moment.days.count, moment.firstDay.formatted("MMMM d"))
+                    : tr(
+                        "“%@” is kept in Journey. Add a few words to remember it by.", moment.localizedTitle),
+                placeholder: tr("I’m praying for…"), initial: moment.about, limit: Moment.aboutLimit,
+                action: tr("Save"), skip: tr("Skip"),
                 onSkip: { model.move(to: next) },
-                other: isContinued ? (title: "This is about something new", action: startNew) : nil
+                other: isContinued ? (title: tr("This is about something new"), action: startNew) : nil
             ) { text in
                 finish(model.journal.setAbout(text, of: moment.id))
             }
         } else {
             WritingPage(
-                title: "Keep this prayer?",
-                detail: "“\(topic.prayer.title)” will have its own card in Journey. A note is optional.",
-                placeholder: "I’m praying for…", initial: "", limit: Moment.aboutLimit,
-                action: "Keep in Journey", skip: "Not now", allowsBlank: true,
+                title: tr("Keep this prayer?"),
+                detail: tr("“%@” will have its own card in Journey. A note is optional.", topic.prayer.title),
+                placeholder: tr("I’m praying for…"), initial: "", limit: Moment.aboutLimit,
+                action: tr("Keep in Journey"), skip: tr("Not now"), allowsBlank: true,
                 onSkip: { model.move(to: next) }
             ) { text in
                 finish(model.journal.keep(topic.prayer, in: topic.category.id, about: text))
@@ -182,11 +185,11 @@ struct EditMomentView: View {
         if let moment = model.journal.moment(id) {
             let initial = part == .about ? moment.about : moment.outcome
             WritingPage(
-                title: part == .about ? "What was this prayer for?" : moment.question,
-                detail: moment.about.isEmpty || part == .about ? moment.title : "\(moment.title) · \(moment.about)",
-                placeholder: part == .about ? "I’m praying for…" : "Since then…",
+                title: part == .about ? tr("What was this prayer for?") : moment.question,
+                detail: moment.about.isEmpty || part == .about ? moment.localizedTitle : "\(moment.localizedTitle) · \(moment.about)",
+                placeholder: part == .about ? tr("I’m praying for…") : tr("Since then…"),
                 initial: initial, limit: part == .about ? Moment.aboutLimit : Moment.outcomeLimit,
-                action: "Save", skip: "Cancel", allowsBlank: !initial.isEmpty,
+                action: tr("Save"), skip: tr("Cancel"), allowsBlank: !initial.isEmpty,
                 onSkip: { model.move(to: back) }
             ) { text in
                 let saved = part == .about
@@ -225,14 +228,14 @@ private struct WritingPage: View {
             VStack(spacing: 18) {
                 Text(title)
                     .font(.georgia(min(34, metrics.w(8.2))))
-                    .tracking(-1)
+                    .tightened(1)
                     .accessibilityAddTraits(.isHeader)
                 Text(detail)
                     .font(.system(size: 15))
                     .lineHeight(1.5, size: 15, natural: 1.2)
                     .foregroundStyle(Color(0x6A605C))
                 editor
-                Text(failed ? "Storage unavailable. Please try again." : "Saved on this device only")
+                Text(tr(failed ? "Storage unavailable. Please try again." : "Saved on this device only"))
                     .font(.system(size: 13))
                     .foregroundStyle(Color(0x716452))
                 Button(action) {
@@ -260,7 +263,7 @@ private struct WritingPage: View {
                 Button { isFocused = false } label: {
                     Image(systemName: "keyboard.chevron.compact.down")
                 }
-                .accessibilityLabel("Hide keyboard")
+                .accessibilityLabel(tr("Hide keyboard"))
             }
         }
         .onAppear { text = initial }

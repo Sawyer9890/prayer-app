@@ -18,6 +18,8 @@ struct RootView: View {
                 TabBar(selected: tab).zIndex(1)
             }
         }
+        // Redraws everything, including what stays on screen between routes.
+        .id(model.language)
         .foregroundStyle(Color.ink)
         .font(.system(size: 15))
         .buttonStyle(PressStyle())
@@ -68,6 +70,7 @@ struct RootView: View {
         case .reflectionLocked: ReflectionLockedView()
         case .journey(let day, let bloom): JourneyView(day: day, bloom: bloom)
         case .settings: SettingsView()
+        case .language: LanguageView()
         case .personal: PersonalInfoView()
         case .editDetail(let index): EditDetailView(field: AppContent.questionnaire.profile[index])
         case .plus(let topic, let close, let resume): PlusView(topic: topic, close: close, resume: resume)
@@ -81,9 +84,9 @@ private struct TabBar: View {
 
     var body: some View {
         HStack {
-            tab(.today, "Today", .today, .today(stop: TimeOfDay.current))
-            tab(.explore, "Explore", .explore, .explore)
-            tab(.journey, "Journey", .journey, .journey())
+            tab(.today, tr("Today"), .today, .today(stop: TimeOfDay.current))
+            tab(.explore, tr("Explore"), .explore, .explore)
+            tab(.journey, tr("Journey"), .journey, .journey())
         }
         .frame(height: 76)
         .background { Color(0xFCFAF5).ignoresSafeArea(edges: .bottom) }
@@ -150,7 +153,7 @@ private struct ConfirmationView: View {
         ZStack {
             Color(0x221B25, 0.35).background(.ultraThinMaterial.opacity(0.6)).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 0) {
-                Text(confirmation.title).font(.georgia(25)).tracking(-0.6)
+                Text(confirmation.title).font(.georgia(25)).tightened(0.6)
                 if !confirmation.message.isEmpty {
                     Text(confirmation.message)
                         .lineHeight(1.55, size: 15, natural: 1.2)
@@ -158,7 +161,7 @@ private struct ConfirmationView: View {
                         .padding(.top, 14)
                 }
                 HStack(spacing: 10) {
-                    Button { model.confirmation = nil } label: { label("Cancel") }
+                    Button { model.confirmation = nil } label: { label(tr("Cancel")) }
                         .foregroundStyle(Color(0x48372B))
                         .background(Color(0xF1E8DC), in: .capsule)
                     Button {

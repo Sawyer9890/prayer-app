@@ -27,6 +27,17 @@ docs/             产品文档
 
 新建的文件放进对应文件夹即可，Xcode 会自动加入项目。
 
+## 中英文
+
+默认跟随手机语言，也可以在 Settings 的 Language 里选。中文都在 `Selah/Content/` 里带 `zh-Hans` 的文件：
+
+- `prayers.zh-Hans.json`、`copy.zh-Hans.json`：和同名英文文件的结构、`id` 一致，两边要一起改。
+- `interface.zh-Hans.json`：按钮、提示和日期格式，左边是代码里的英文原文，右边是中文。英文改了，左边要跟着改，否则会显示英文。
+- `questions.json` 只有一份，因为答案按英文保存；它的中文也在 `interface.zh-Hans.json`。
+
+麦克风和语音识别的授权说明在 `Selah/en.lproj` 和 `Selah/zh-Hans.lproj`。
+用词：称神为“祢”“神”，经文用和合本。
+
 ## 还没接的部分
 
 - **AI 生成**：每日反思现在用 demo 的固定模板。接入位置是 `Services/PrayerGenerator.swift`，密钥要放在自己的后端，不能放进 App。

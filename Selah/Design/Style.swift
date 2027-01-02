@@ -151,6 +151,11 @@ extension View {
         modifier(Reveal(delay: delay, duration: duration, from: from, scale: scale))
     }
 
+    /// Brings the letters of a large title closer together. Chinese characters already fill their space.
+    func tightened(_ amount: CGFloat) -> some View {
+        tracking(AppLanguage.current == .english ? -amount : 0)
+    }
+
     /// Matches CSS line-height, which measures from baseline to baseline.
     func lineHeight(_ multiple: CGFloat, size: CGFloat, natural: CGFloat = 1.14) -> some View {
         lineSpacing(max(0, (multiple - natural) * size))

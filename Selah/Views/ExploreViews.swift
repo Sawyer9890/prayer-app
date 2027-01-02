@@ -12,9 +12,9 @@ struct ExploreView: View {
             let height = (cards - gap * 5) / 6
             ScrollView {
                 VStack(spacing: 0) {
-                    Text("Prayers for every season")
+                    Text(tr("Prayers for every season"))
                         .font(.baskerville(metrics.w(7.2, 25...34)))
-                        .tracking(-0.6)
+                        .tightened(0.6)
                         .frame(height: header)
                         .accessibilityAddTraits(.isHeader)
                     VStack(spacing: gap) {
@@ -81,8 +81,8 @@ struct CategoryView: View {
                 Button { model.move(to: .explore) } label: {
                     Icon.chevron.view(width: 22, line: 1.6).frame(width: 42, height: 44)
                 }
-                .accessibilityLabel("Back to categories")
-                Text(category.title).font(.georgia(32)).tracking(-1.4).accessibilityAddTraits(.isHeader)
+                .accessibilityLabel(tr("Back to categories"))
+                Text(category.title).font(.georgia(32)).tightened(1.4).accessibilityAddTraits(.isHeader)
                 Spacer()
             }
             .frame(height: 78)

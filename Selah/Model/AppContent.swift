@@ -98,9 +98,25 @@ struct Copy: Decodable {
 
 /// Everything the app says, loaded once from the JSON files in `Selah/Content`.
 enum AppContent {
-    static let library: PrayerLibrary = load("prayers")
+    static var library: PrayerLibrary { library(in: .current) }
+    static var copy: Copy { AppLanguage.current == .english ? englishCopy : chineseCopy }
+    /// Always in English, because the answers are saved as written here. Show them with `tr`.
     static let questionnaire: Questionnaire = load("questions")
-    static let copy: Copy = load("copy")
+
+    private static let englishLibrary: PrayerLibrary = load("prayers")
+    private static let chineseLibrary: PrayerLibrary = load("prayers.zh-Hans")
+    private static let englishCopy: Copy = load("copy")
+    private static let chineseCopy: Copy = load("copy.zh-Hans")
+    private static let chineseInterface: [String: String] = load("interface.zh-Hans")
+
+    static func library(in language: AppLanguage) -> PrayerLibrary {
+        language == .english ? englishLibrary : chineseLibrary
+    }
+
+    /// Falls back to the English if there is no translation.
+    static func translation(of english: String) -> String {
+        AppLanguage.current == .english ? english : chineseInterface[english] ?? english
+    }
 
     private static func load<T: Decodable>(_ name: String) -> T {
         guard let url = Bundle.main.url(forResource: name, withExtension: "json") else {
@@ -115,18 +131,26 @@ enum AppContent {
 }
 
 enum PrayerText {
-    static let opening = "Heavenly Father,"
-    static let closing = "In Jesus’ name, Amen."
+    static func opening(in language: AppLanguage) -> String {
+        language == .english ? "Heavenly Father," : "亲爱的天父："
+    }
+
+    static func closing(in language: AppLanguage) -> String {
+        language == .english ? "In Jesus’ name, Amen." : "奉主耶稣基督的名祷告，阿们。"
+    }
 
     /// Splits text into the sentences that are highlighted and read aloud one at a time.
     static func sentences(in text: String) -> [String] {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: #"(?<=[.!?])\s+|\n+"#, with: "\u{1F}", options: .regularExpression)
+            .replacingOccurrences(
+                // Chinese has no space after a sentence, and a closing quote stays with its sentence.
+                of: #"(?<=[.!?])\s+|(?<=[。！？])(?![。！？”’」』）])\s*|\n+"#, with: "\u{1F}",
+                options: .regularExpression)
             .split(separator: "\u{1F}")
             .map(String.init)
     }
 
-    static func lines(for body: String) -> [String] {
-        [opening] + sentences(in: body) + [closing]
+    static func lines(for body: String, in language: AppLanguage) -> [String] {
+        [opening(in: language)] + sentences(in: body) + [closing(in: language)]
     }
 }
